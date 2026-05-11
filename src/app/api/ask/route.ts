@@ -40,7 +40,9 @@ export async function POST(req: Request): Promise<Response> {
 
   try {
     const result = await generateObject({
-      model: pickModel("hard") as never,
+      // Keep ask-mode on Gemini Flash for the free/local path. Anthropic is
+      // optional later, not required for the first working demo.
+      model: pickModel("deep") as never,
       schema: TacticalMomentSchema,
       maxOutputTokens: 800,
       temperature: 0.25,

@@ -37,7 +37,7 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   // 2) Sesame HF Space (primary)
-  const sesameUrl = process.env.SESAME_SPACE_URL;
+  const sesameUrl = normalizeSesameUrl(process.env.SESAME_SPACE_URL);
   if (sesameUrl) {
     try {
       const r = await fetch(`${sesameUrl}/generate`, {
@@ -104,4 +104,10 @@ export async function POST(req: Request): Promise<Response> {
     { error: "no voice provider configured (set SESAME_SPACE_URL or DEEPGRAM_API_KEY)" },
     { status: 503 },
   );
+}
+
+function normalizeSesameUrl(value: string | undefined): string | null {
+  if (!value) return null;
+  if (value.includes("your-username") || value.includes("your-space")) return null;
+  return value.replace(/\/$/, "");
 }
