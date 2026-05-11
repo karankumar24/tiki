@@ -1,65 +1,79 @@
-import Image from "next/image";
+import Link from "next/link";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="min-h-dvh bg-cream-100 text-ink-900">
+      <section className="px-6 pt-20 pb-16 max-w-3xl mx-auto">
+        <p className="font-mono text-xs uppercase tracking-widest text-coral-600 mb-6">
+          tiki · football, explained as you watch
+        </p>
+        <h1 className="font-serif text-5xl md:text-7xl leading-[1.05] mb-6">
+          Watch football with a{" "}
+          <span className="text-coral-600">tactician</span> in your ear.
+        </h1>
+        <p className="text-lg md:text-xl text-ink-700 mb-10 max-w-xl leading-relaxed">
+          Point your phone at the match. TIKI draws the tactics on the action,
+          names the run, explains the press — in the voice you pick.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            href="/watch"
+            className="inline-flex items-center justify-center rounded-full bg-coral-600 hover:bg-coral-700 text-cream-50 px-6 py-3 text-base font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-600"
+          >
+            Start watching
+          </Link>
+          <Link
+            href="/recap/demo"
+            className="inline-flex items-center justify-center rounded-full bg-transparent hover:bg-cream-200 text-ink-900 px-6 py-3 text-base font-medium transition-colors"
+          >
+            See a demo
+          </Link>
+        </div>
+      </section>
+
+      <section className="px-6 py-16 max-w-5xl mx-auto grid md:grid-cols-3 gap-10">
+        <Feature
+          eyebrow="Surface 1"
+          title="Camera at the screen"
+          body="Open TIKI on your phone, point the back camera at any TV, laptop, or projector showing the match. AR overlays draw on the live frame."
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        <Feature
+          eyebrow="Surface 2"
+          title="Share a tab"
+          body="On a laptop, share the tab streaming your match. Tactics are drawn alongside in TIKI’s own surface — same brain, cleaner UX."
+        />
+        <Feature
+          eyebrow="Voices"
+          title="Three styles. One mind."
+          body="The Architect (cerebral), The Poet (lyrical), The Firework (manic). Pick the voice that fits the moment."
+        />
+      </section>
+
+      <footer className="px-6 py-12 text-center font-mono text-xs text-ink-500">
+        TIKI · La Liga · Premier League · Champions League · 2026
+      </footer>
+    </main>
+  );
+}
+
+function Feature({
+  eyebrow,
+  title,
+  body,
+}: {
+  eyebrow: string;
+  title: string;
+  body: string;
+}) {
+  return (
+    <div>
+      <p className="font-mono text-[10px] uppercase tracking-widest text-coral-600 mb-3">
+        {eyebrow}
+      </p>
+      <h3 className="font-serif text-2xl md:text-3xl mb-3 leading-tight">
+        {title}
+      </h3>
+      <p className="text-ink-700 leading-relaxed">{body}</p>
     </div>
   );
 }

@@ -1,26 +1,123 @@
 @import "tailwindcss";
+@plugin "tailwindcss-animate";
+
+/* ---------------------------------------------------------------------------
+   TIKI brand tokens (cream + coral + serif). Tailwind 4 CSS-first config.
+   See docs/architecture/design-system.md for the full system.
+   --------------------------------------------------------------------------- */
+
+@theme {
+  /* Color palette */
+  --color-cream-50: #faf7ee;
+  --color-cream-100: #f0ece0;
+  --color-cream-200: #e4decc;
+  --color-cream-300: #d2c9ae;
+
+  --color-coral-400: #e89876;
+  --color-coral-500: #d97757; /* brand */
+  --color-coral-600: #c96442; /* primary CTA (AA contrast on cream-100) */
+  --color-coral-700: #a95436; /* hover CTA */
+
+  --color-ink-500: #7a7163;
+  --color-ink-700: #4a453c;
+  --color-ink-800: #2e2a24;
+  --color-ink-900: #1a1815; /* body text */
+
+  --color-pitch-500: #3f8a50;
+  --color-pitch-600: #2e6b3c;
+  --color-pitch-800: #1f4a2a;
+
+  --color-success: #2e6b3c;
+  --color-warning: #c98c2a;
+  --color-error: #b6452e;
+  --color-info: #4f6b91;
+
+  /* Type families wired in layout.tsx via next/font CSS variables */
+  --font-serif: var(--font-fraunces), Tiempos, Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.75rem;
+
+  /* Easings + durations */
+  --ease-quiet: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-paper: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring-soft: cubic-bezier(0.5, 1.4, 0.5, 1);
+
+  /* Animations */
+  --animate-fade-in-up: fadeInUp 480ms var(--ease-quiet);
+  --animate-shimmer: shimmer 1.6s linear infinite;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Base layer
+   --------------------------------------------------------------------------- */
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: var(--color-cream-100);
+  --foreground: var(--color-ink-900);
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  height: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+.display {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
