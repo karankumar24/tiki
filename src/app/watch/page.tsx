@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useStreamSource, type StreamMode } from "@/hooks/useStreamSource";
-import { useFrameSampler } from "@/hooks/useFrameSampler";
+import { useSmartFrameSampler } from "@/hooks/useSmartFrameSampler";
 import { useAnalyze } from "@/hooks/useAnalyze";
 import { useVoice } from "@/hooks/useVoice";
 import { OverlayCanvas } from "@/components/OverlayCanvas";
@@ -12,7 +12,6 @@ import { voices } from "@/lib/voices";
 import type { TacticalMoment, VoicePersona } from "@/types/moment";
 
 const MOMENT_SHELF_LIFE_MS = 6500;
-const SAMPLER_FPS = 0.5;
 
 export default function WatchPage() {
   const { status, mode, stream, error, start, stop } = useStreamSource();
@@ -23,6 +22,7 @@ export default function WatchPage() {
   const [activeMoment, setActiveMoment] = useState<TacticalMoment | null>(null);
   const [isMobile, setIsMobile] = useState(true);
   const [askOpen, setAskOpen] = useState(false);
+  const [samplerState, setSamplerState] = useState<{ state: string; intervalMs: number; framesSeen: number }>({ state: "IDLE", intervalMs: 4000, framesSeen: 0 });
   const frameCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const { speak } = useVoice();
 
@@ -76,12 +76,14 @@ export default function WatchPage() {
     );
   }, []);
 
-  useFrameSampler(videoRef, {
-    fps: SAMPLER_FPS,
-    enabled: status === "streaming",
+  useSmartFrameSampler(videoRef, {
+    enabled: status === "streaming" && !askOpen,
     maxWidth: 768,
     quality: 0.7,
-    onFrame: submit,
+    sceneChangeThreshold: 6,
+    state: { idleFps: 0.25, activeFps: 1.5, activeDecayFrames: 4 },
+    onNovelFrame: submit,
+    onState: setSamplerState,
   });
 
   return (
@@ -203,6 +205,16 @@ export default function WatchPage() {
           </span>
           <span className="rounded-full bg-cream-100/90 text-ink-900 px-3 py-1 font-mono text-[10px] uppercase tracking-wider">
             {moments.length} moment{moments.length === 1 ? "" : "s"}
+          </span>
+          <span
+            className={`rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-wider ${
+              samplerState.state === "ACTIVE"
+                ? "bg-coral-600 text-cream-50"
+                : "bg-cream-100/70 text-ink-700"
+            }`}
+            title={`sampler ${samplerState.state} · ${Math.round(1000 / Math.max(samplerState.intervalMs, 1))} fps · ${samplerState.framesSeen} frames`}
+          >
+            {samplerState.state === "ACTIVE" ? "live" : "idle"}
           </span>
         </div>
       )}
