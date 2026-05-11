@@ -11,6 +11,8 @@ import { PauseAndAsk } from "@/components/PauseAndAsk";
 import { MomentHistory } from "@/components/MomentHistory";
 import { CameraTips } from "@/components/CameraTips";
 import { HealthBanner } from "@/components/HealthBanner";
+import { VoiceWaveform } from "@/components/VoiceWaveform";
+import { getVoice } from "@/lib/voices";
 import { voices } from "@/lib/voices";
 import { loadMoments, saveMoments } from "@/lib/moment-store";
 import type { TacticalMoment, VoicePersona } from "@/types/moment";
@@ -28,7 +30,7 @@ export default function WatchPage() {
   const [askOpen, setAskOpen] = useState(false);
   const [samplerState, setSamplerState] = useState<{ state: string; intervalMs: number; framesSeen: number }>({ state: "IDLE", intervalMs: 4000, framesSeen: 0 });
   const frameCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const { speak } = useVoice();
+  const { speak, speaking, audioRef } = useVoice();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -245,17 +247,28 @@ export default function WatchPage() {
         </div>
       )}
 
-      {/* Ask button — opens pause-and-ask */}
+      {/* Ask + speaking indicator pinned top-right */}
       {status === "streaming" && (
-        <button
-          onClick={() => {
-            videoRef.current?.pause();
-            setAskOpen(true);
-          }}
-          className="absolute top-4 right-4 z-10 rounded-full bg-cream-100/95 hover:bg-cream-200 text-ink-900 px-4 py-2 font-mono text-[10px] uppercase tracking-widest transition-colors"
-        >
-          ask
-        </button>
+        <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+          {speaking && (
+            <div className="rounded-full bg-cream-100/95 px-3 py-1.5 flex items-center gap-2">
+              <VoiceWaveform
+                audioRef={audioRef}
+                speaking={speaking}
+                color={getVoice(voicePersona).accentColor}
+              />
+            </div>
+          )}
+          <button
+            onClick={() => {
+              videoRef.current?.pause();
+              setAskOpen(true);
+            }}
+            className="rounded-full bg-cream-100/95 hover:bg-cream-200 text-ink-900 px-4 py-2 font-mono text-[10px] uppercase tracking-widest transition-colors"
+          >
+            ask
+          </button>
+        </div>
       )}
 
       <PauseAndAsk
