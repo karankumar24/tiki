@@ -71,7 +71,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="no" />
         <meta name="format-detection" content="telephone=no" />
       </head>
-      <body className="min-h-full flex flex-col bg-cream-100 text-ink-900 font-sans">
+      <body className="min-h-full flex flex-col bg-cream-100 text-ink-900 font-sans" suppressHydrationWarning>
         {children}
         <Analytics />
         <SpeedInsights />

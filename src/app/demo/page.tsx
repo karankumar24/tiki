@@ -70,21 +70,20 @@ export default function DemoPage() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -16 }}
           transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-          className="absolute bottom-6 left-4 right-4 z-20 rounded-2xl bg-cream-100/95 p-5 text-ink-900 shadow-2xl backdrop-blur max-w-2xl mx-auto"
+          className="absolute bottom-4 left-4 right-4 z-20 rounded-xl bg-cream-100/95 px-4 py-3 text-ink-900 shadow-2xl backdrop-blur max-w-md mx-auto"
         >
-          <div className="flex items-center justify-between mb-2">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-coral-600">
-              moment {i + 1} of {cannedDemoMoments.length} · {Math.round(moment.confidence * 100)}%
+          <div className="flex items-center justify-between gap-3 mb-1">
+            <p className="font-mono text-[9px] uppercase tracking-widest text-coral-600 truncate">
+              moment {i + 1}/{cannedDemoMoments.length} · {Math.round(moment.confidence * 100)}%
             </p>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-ink-500">
+            <p className="font-mono text-[9px] uppercase tracking-widest text-ink-500 shrink-0">
               {moment.voicePersona}
             </p>
           </div>
-          <h2 className="font-serif text-2xl md:text-3xl leading-tight mb-2">
+          <h2 className="font-serif text-lg leading-tight mb-1.5 line-clamp-1">
             {moment.title}
           </h2>
-          <p className="text-sm md:text-base text-ink-700 mb-3">{moment.summary}</p>
-          <p className="font-serif italic text-base md:text-lg text-ink-800 border-l-2 border-coral-600 pl-3">
+          <p className="font-serif italic text-sm text-ink-800 border-l-2 border-coral-600 pl-2.5 line-clamp-2">
             “{moment.voiceScript}”
           </p>
         </motion.div>

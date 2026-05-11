@@ -48,6 +48,20 @@ export function useSmartFrameSampler(
   const hashCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const lastHashRef = useRef<string>("");
 
+  // Store callbacks + sampleOpts in refs so the tick closure always sees the
+  // latest values without those values appearing in the useEffect dep array.
+  // This prevents the effect from restarting (and spawning a new tick loop)
+  // every render just because an inline object/function was recreated.
+  const onNovelFrameRef = useRef(onNovelFrame);
+  const onStateRef = useRef(onState);
+  const sampleOptsRef = useRef(sampleOpts);
+  const lastStateRef = useRef<{ state: string; intervalMs: number; framesSeen: number } | null>(null);
+
+  // Keep refs in sync with latest render values (no effect needed).
+  onNovelFrameRef.current = onNovelFrame;
+  onStateRef.current = onState;
+  sampleOptsRef.current = sampleOpts;
+
   useEffect(() => {
     if (!enabled) return;
     if (!machineRef.current) machineRef.current = createSamplerStateMachine(stateOpts);
@@ -93,16 +107,29 @@ export function useSmartFrameSampler(
       }
 
       machine.onFrame({ sceneChanged });
-      onState?.({
+
+      // Notify HUD only when the state object actually changes to avoid triggering
+      // a re-render (and thus a dep-array change) on every single tick.
+      const nextState = {
         state: machine.state,
         intervalMs: machine.intervalMs(),
         framesSeen: machine.stats().framesSeen,
-      });
+      };
+      const prev = lastStateRef.current;
+      if (
+        !prev ||
+        prev.state !== nextState.state ||
+        prev.intervalMs !== nextState.intervalMs ||
+        prev.framesSeen !== nextState.framesSeen
+      ) {
+        lastStateRef.current = nextState;
+        onStateRef.current?.(nextState);
+      }
 
       // 2) Only forward novel frames downstream
       if (sceneChanged || machine.state === "ACTIVE") {
-        const frame = await sampleFrame(v, sampleC, sampleOpts);
-        if (frame && !cancelled) onNovelFrame(frame);
+        const frame = await sampleFrame(v, sampleC, sampleOptsRef.current);
+        if (frame && !cancelled) onNovelFrameRef.current(frame);
       }
 
       timerId = window.setTimeout(tick, machine.intervalMs());
@@ -112,6 +139,12 @@ export function useSmartFrameSampler(
     return () => {
       cancelled = true;
       if (timerId) window.clearTimeout(timerId);
+      // Reset machine so next mount gets a fresh one with latest stateOpts.
+      machineRef.current = null;
     };
-  }, [videoRef, enabled, sceneChangeThreshold, stateOpts, onNovelFrame, onState, sampleOpts]);
+    // Intentionally omitting onNovelFrame, onState, sampleOpts — those are accessed
+    // via refs above. Only structural inputs that require restarting the tick loop
+    // belong here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [videoRef, enabled, sceneChangeThreshold, stateOpts]);
 }

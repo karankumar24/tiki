@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useStreamSource, type StreamMode } from "@/hooks/useStreamSource";
 import { useSmartFrameSampler } from "@/hooks/useSmartFrameSampler";
@@ -100,12 +100,17 @@ export default function WatchPage() {
     );
   }, []);
 
+  const samplerStateOpts = useMemo(
+    () => ({ idleFps: 0.25, activeFps: 1.5, activeDecayFrames: 4 }),
+    [],
+  );
+
   useSmartFrameSampler(videoRef, {
     enabled: status === "streaming" && !askOpen,
     maxWidth: 768,
     quality: 0.7,
     sceneChangeThreshold: 6,
-    state: { idleFps: 0.25, activeFps: 1.5, activeDecayFrames: 4 },
+    state: samplerStateOpts,
     onNovelFrame: submit,
     onState: setSamplerState,
   });

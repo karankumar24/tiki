@@ -8,6 +8,7 @@ import type { Overlay, TacticalMoment } from "@/types/moment";
  * in favor of motion/react (22 KB vs 150 KB; better mobile a11y; iPhone 12 WebGL throttling).
  *
  * Coordinates are normalized 0..1 of the parent rect.
+ * Convention: x=0..1 left-to-right, y=0..1 top-to-bottom (landscape pitch, goals left/right).
  */
 
 const COLOR_MAP: Record<string, string> = {
@@ -29,7 +30,7 @@ export function OverlayCanvas({ moment, className = "" }: OverlayCanvasProps) {
       role="img"
       aria-label={moment?.title ?? "Tactical overlay (idle)"}
       className={`pointer-events-none absolute inset-0 h-full w-full ${className}`}
-      viewBox="0 0 1000 562" // 16:9 default; overlay coordinates rescale to vBox
+      viewBox="0 0 1000 562" // 16:9 landscape; overlay coordinates rescale to vBox
       preserveAspectRatio="none"
     >
       {moment && (
