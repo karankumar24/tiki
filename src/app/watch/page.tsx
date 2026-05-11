@@ -223,9 +223,13 @@ export default function WatchPage() {
           <span className="rounded-full bg-cream-100/90 text-ink-900 px-3 py-1 font-mono text-[10px] uppercase tracking-wider">
             {mode === "camera" ? "camera" : "share-tab"}
           </span>
-          <span className="rounded-full bg-cream-100/90 text-ink-900 px-3 py-1 font-mono text-[10px] uppercase tracking-wider">
+          <a
+            href="/recap"
+            className="rounded-full bg-cream-100/90 hover:bg-cream-200 text-ink-900 px-3 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors"
+            title="open recap"
+          >
             {moments.length} moment{moments.length === 1 ? "" : "s"}
-          </span>
+          </a>
           <span
             className={`rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-wider ${
               samplerState.state === "ACTIVE"
