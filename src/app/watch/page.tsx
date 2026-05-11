@@ -1,0 +1,230 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useStreamSource, type StreamMode } from "@/hooks/useStreamSource";
+import { useFrameSampler } from "@/hooks/useFrameSampler";
+import { useAnalyze } from "@/hooks/useAnalyze";
+import { OverlayCanvas } from "@/components/OverlayCanvas";
+import { voices } from "@/lib/voices";
+import type { TacticalMoment, VoicePersona } from "@/types/moment";
+
+const MOMENT_SHELF_LIFE_MS = 5000;
+const SAMPLER_FPS = 0.5;
+
+export default function WatchPage() {
+  const { status, mode, stream, error, start, stop } = useStreamSource();
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  const [voicePersona, setVoicePersona] = useState<VoicePersona>("architect");
+  const [moments, setMoments] = useState<TacticalMoment[]>([]);
+  const [activeMoment, setActiveMoment] = useState<TacticalMoment | null>(null);
+  const [isMobile, setIsMobile] = useState(true);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setIsMobile(window.matchMedia("(pointer: coarse), (max-width: 768px)").matches);
+  }, []);
+
+  useEffect(() => {
+    if (videoRef.current && stream && videoRef.current.srcObject !== stream) {
+      videoRef.current.srcObject = stream;
+      videoRef.current.play().catch(() => undefined);
+    }
+  }, [stream]);
+
+  const { submit } = useAnalyze({
+    voicePersona,
+    focusTeam: "Barcelona",
+    enabled: status === "streaming",
+    cooldownMs: 4500,
+    onMoment: (m) => {
+      setMoments((prev) => [...prev, m].slice(-12));
+      setActiveMoment(m);
+      window.setTimeout(() => setActiveMoment((cur) => (cur?.id === m.id ? null : cur)), MOMENT_SHELF_LIFE_MS);
+    },
+  });
+
+  useFrameSampler(videoRef, {
+    fps: SAMPLER_FPS,
+    enabled: status === "streaming",
+    maxWidth: 768,
+    quality: 0.7,
+    onFrame: submit,
+  });
+
+  return (
+    <main className="relative h-dvh w-full overflow-hidden bg-ink-900 text-cream-50">
+      <video
+        ref={videoRef}
+        playsInline
+        muted
+        autoPlay
+        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${activeMoment ? "opacity-80" : "opacity-100"}`}
+      />
+
+      <OverlayCanvas moment={activeMoment} />
+
+      <AnimatePresence>
+        {status === "idle" && (
+          <motion.div
+            key="idle"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 flex flex-col items-center justify-center bg-cream-100/95 text-ink-900 p-8 backdrop-blur"
+          >
+            <p className="font-mono text-[10px] uppercase tracking-widest text-coral-600 mb-4">
+              tiki · choose a surface
+            </p>
+            <h1 className="font-serif text-4xl md:text-6xl text-center mb-3 leading-tight max-w-xl">
+              A tactician in your ear.
+            </h1>
+            <p className="text-base text-ink-700 text-center max-w-md mb-10">
+              {isMobile
+                ? "Point your camera at the screen showing the match."
+                : "Share the tab where the match is streaming."}
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-md">
+              <ModeButton
+                primary={isMobile}
+                title="Camera at screen"
+                hint="Mobile · DRM-safe · universal"
+                onClick={() => start("camera")}
+              />
+              <ModeButton
+                primary={!isMobile}
+                title="Share a tab"
+                hint="Desktop · for free streams"
+                onClick={() => start("display")}
+              />
+            </div>
+          </motion.div>
+        )}
+
+        {status === "requesting" && (
+          <motion.div
+            key="req"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 flex items-center justify-center bg-cream-100/90 text-ink-900"
+          >
+            <p className="font-mono text-sm uppercase tracking-widest text-coral-600">
+              waiting for permission…
+            </p>
+          </motion.div>
+        )}
+
+        {(status === "denied" || status === "error") && (
+          <motion.div
+            key="err"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 flex flex-col items-center justify-center bg-cream-100 text-ink-900 p-8"
+          >
+            <h2 className="font-serif text-3xl mb-3">
+              {status === "denied" ? "Permission needed" : "Couldn’t start the capture"}
+            </h2>
+            <p className="text-sm text-ink-700 max-w-sm text-center mb-6">
+              {status === "denied"
+                ? "Enable camera or screen-sharing in your browser settings, then try again."
+                : error ?? "Try a different surface."}
+            </p>
+            <button
+              onClick={() => {
+                stop();
+              }}
+              className="rounded-full bg-coral-600 hover:bg-coral-700 text-cream-50 px-5 py-2 text-sm transition-colors"
+            >
+              Back to choices
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Voice picker pinned bottom */}
+      {status === "streaming" && (
+        <div className="absolute bottom-4 left-4 right-4 flex gap-2 z-10">
+          {voices.map((v) => (
+            <button
+              key={v.id}
+              onClick={() => setVoicePersona(v.id)}
+              className={`flex-1 rounded-full px-4 py-3 text-xs font-mono uppercase tracking-wider transition-colors ${
+                voicePersona === v.id
+                  ? "bg-coral-600 text-cream-50"
+                  : "bg-cream-100/95 text-ink-900 hover:bg-cream-200"
+              }`}
+            >
+              {v.displayName.replace(/^The /, "")}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Counter + mode badge */}
+      {status === "streaming" && (
+        <div className="absolute top-4 left-4 flex items-center gap-2 z-10">
+          <span className="rounded-full bg-cream-100/90 text-ink-900 px-3 py-1 font-mono text-[10px] uppercase tracking-wider">
+            {mode === "camera" ? "camera" : "share-tab"}
+          </span>
+          <span className="rounded-full bg-cream-100/90 text-ink-900 px-3 py-1 font-mono text-[10px] uppercase tracking-wider">
+            {moments.length} moment{moments.length === 1 ? "" : "s"}
+          </span>
+        </div>
+      )}
+
+      <AnimatePresence>
+        {activeMoment && (
+          <motion.div
+            key={activeMoment.id}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute bottom-24 left-4 right-4 rounded-2xl bg-cream-100/95 p-4 text-ink-900 shadow-2xl backdrop-blur z-20"
+          >
+            <p className="font-mono text-[10px] uppercase tracking-widest text-coral-600 mb-1">
+              moment · {Math.round(activeMoment.confidence * 100)}%
+            </p>
+            <h2 className="font-serif text-xl leading-tight mb-1">{activeMoment.title}</h2>
+            <p className="text-sm text-ink-700">{activeMoment.summary}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </main>
+  );
+}
+
+function ModeButton({
+  primary,
+  title,
+  hint,
+  onClick,
+}: {
+  primary: boolean;
+  title: string;
+  hint: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`rounded-2xl px-5 py-5 text-left transition-colors ${
+        primary
+          ? "bg-coral-600 hover:bg-coral-700 text-cream-50"
+          : "bg-cream-200 hover:bg-cream-300 text-ink-900"
+      }`}
+    >
+      <div className="font-serif text-xl mb-1">{title}</div>
+      <div className="font-mono text-[10px] uppercase tracking-widest opacity-80">
+        {hint}
+      </div>
+    </button>
+  );
+}
+
+// StreamMode kept exported for downstream tests / pages
+export type { StreamMode };
