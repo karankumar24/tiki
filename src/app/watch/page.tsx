@@ -8,7 +8,9 @@ import { useAnalyze } from "@/hooks/useAnalyze";
 import { useVoice } from "@/hooks/useVoice";
 import { OverlayCanvas } from "@/components/OverlayCanvas";
 import { PauseAndAsk } from "@/components/PauseAndAsk";
+import { MomentHistory } from "@/components/MomentHistory";
 import { voices } from "@/lib/voices";
+import { loadMoments, saveMoments } from "@/lib/moment-store";
 import type { TacticalMoment, VoicePersona } from "@/types/moment";
 
 const MOMENT_SHELF_LIFE_MS = 6500;
@@ -29,7 +31,13 @@ export default function WatchPage() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     setIsMobile(window.matchMedia("(pointer: coarse), (max-width: 768px)").matches);
+    const restored = loadMoments();
+    if (restored.length > 0) setMoments(restored);
   }, []);
+
+  useEffect(() => {
+    if (moments.length > 0) saveMoments(moments);
+  }, [moments]);
 
   useEffect(() => {
     if (videoRef.current && stream && videoRef.current.srcObject !== stream) {
@@ -40,7 +48,19 @@ export default function WatchPage() {
 
   const onMomentFire = useCallback(
     (m: TacticalMoment) => {
-      setMoments((prev) => [...prev, m].slice(-12));
+      setMoments((prev) => [...prev, m].slice(-20));
+      setActiveMoment(m);
+      void speak(m.voiceScript, m.voicePersona);
+      window.setTimeout(
+        () => setActiveMoment((cur) => (cur?.id === m.id ? null : cur)),
+        MOMENT_SHELF_LIFE_MS,
+      );
+    },
+    [speak],
+  );
+
+  const replayMoment = useCallback(
+    (m: TacticalMoment) => {
       setActiveMoment(m);
       void speak(m.voiceScript, m.voicePersona);
       window.setTimeout(
@@ -242,6 +262,14 @@ export default function WatchPage() {
         voicePersona={voicePersona}
         getCurrentFrame={getCurrentFrame}
       />
+
+      {status === "streaming" && (
+        <MomentHistory
+          moments={moments}
+          activeId={activeMoment?.id}
+          onReplay={replayMoment}
+        />
+      )}
 
       <AnimatePresence>
         {activeMoment && (
