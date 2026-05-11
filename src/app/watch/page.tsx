@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useStreamSource, type StreamMode } from "@/hooks/useStreamSource";
 import { useFrameSampler } from "@/hooks/useFrameSampler";
 import { useAnalyze } from "@/hooks/useAnalyze";
+import { useVoice } from "@/hooks/useVoice";
 import { OverlayCanvas } from "@/components/OverlayCanvas";
+import { PauseAndAsk } from "@/components/PauseAndAsk";
 import { voices } from "@/lib/voices";
 import type { TacticalMoment, VoicePersona } from "@/types/moment";
 
-const MOMENT_SHELF_LIFE_MS = 5000;
+const MOMENT_SHELF_LIFE_MS = 6500;
 const SAMPLER_FPS = 0.5;
 
 export default function WatchPage() {
@@ -20,6 +22,9 @@ export default function WatchPage() {
   const [moments, setMoments] = useState<TacticalMoment[]>([]);
   const [activeMoment, setActiveMoment] = useState<TacticalMoment | null>(null);
   const [isMobile, setIsMobile] = useState(true);
+  const [askOpen, setAskOpen] = useState(false);
+  const frameCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { speak } = useVoice();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -33,17 +38,43 @@ export default function WatchPage() {
     }
   }, [stream]);
 
+  const onMomentFire = useCallback(
+    (m: TacticalMoment) => {
+      setMoments((prev) => [...prev, m].slice(-12));
+      setActiveMoment(m);
+      void speak(m.voiceScript, m.voicePersona);
+      window.setTimeout(
+        () => setActiveMoment((cur) => (cur?.id === m.id ? null : cur)),
+        MOMENT_SHELF_LIFE_MS,
+      );
+    },
+    [speak],
+  );
+
   const { submit } = useAnalyze({
     voicePersona,
     focusTeam: "Barcelona",
-    enabled: status === "streaming",
+    enabled: status === "streaming" && !askOpen,
     cooldownMs: 4500,
-    onMoment: (m) => {
-      setMoments((prev) => [...prev, m].slice(-12));
-      setActiveMoment(m);
-      window.setTimeout(() => setActiveMoment((cur) => (cur?.id === m.id ? null : cur)), MOMENT_SHELF_LIFE_MS);
-    },
+    onMoment: onMomentFire,
   });
+
+  const getCurrentFrame = useCallback(async (): Promise<Blob | null> => {
+    const v = videoRef.current;
+    if (!v || v.readyState < 2) return null;
+    if (!frameCanvasRef.current) frameCanvasRef.current = document.createElement("canvas");
+    const c = frameCanvasRef.current;
+    const ratio = v.videoHeight / v.videoWidth;
+    const w = Math.min(1024, v.videoWidth);
+    c.width = w;
+    c.height = Math.round(w * ratio);
+    const ctx = c.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(v, 0, 0, c.width, c.height);
+    return await new Promise<Blob | null>((resolve) =>
+      c.toBlob(resolve, "image/jpeg", 0.8),
+    );
+  }, []);
 
   useFrameSampler(videoRef, {
     fps: SAMPLER_FPS,
@@ -175,6 +206,30 @@ export default function WatchPage() {
           </span>
         </div>
       )}
+
+      {/* Ask button — opens pause-and-ask */}
+      {status === "streaming" && (
+        <button
+          onClick={() => {
+            videoRef.current?.pause();
+            setAskOpen(true);
+          }}
+          className="absolute top-4 right-4 z-10 rounded-full bg-cream-100/95 hover:bg-cream-200 text-ink-900 px-4 py-2 font-mono text-[10px] uppercase tracking-widest transition-colors"
+        >
+          ask
+        </button>
+      )}
+
+      <PauseAndAsk
+        open={askOpen}
+        onClose={() => {
+          setAskOpen(false);
+          videoRef.current?.play().catch(() => undefined);
+        }}
+        onAnswer={(m) => onMomentFire(m)}
+        voicePersona={voicePersona}
+        getCurrentFrame={getCurrentFrame}
+      />
 
       <AnimatePresence>
         {activeMoment && (

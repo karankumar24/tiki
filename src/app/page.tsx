@@ -23,7 +23,7 @@ export default function Home() {
             Start watching
           </Link>
           <Link
-            href="/recap/demo"
+            href="/demo"
             className="inline-flex items-center justify-center rounded-full bg-transparent hover:bg-cream-200 text-ink-900 px-6 py-3 text-base font-medium transition-colors"
           >
             See a demo
