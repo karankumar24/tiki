@@ -24,7 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TIKI — watch football with tactics drawn live",
+  title: "TIKI: watch football with live tactical notes",
   description:
     "Point your phone at any football match. TIKI draws the tactics on the action and explains the play in the voice you pick.",
   applicationName: "TIKI",
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     "Premier League",
   ],
   openGraph: {
-    title: "TIKI — tactical co-watcher",
+    title: "TIKI: tactical co-watcher",
     description: "Tactics drawn live on the action. Voice commentary in the style you pick.",
     type: "website",
   },

@@ -13,7 +13,7 @@ export default function Home() {
         </h1>
         <p className="text-lg md:text-xl text-ink-700 mb-10 max-w-xl leading-relaxed">
           Point your phone at the match. TIKI draws the tactics on the action,
-          names the run, explains the press — in the voice you pick.
+          names the run and explains the press in the voice you pick.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link
@@ -40,12 +40,12 @@ export default function Home() {
         <Feature
           eyebrow="Surface 2"
           title="Share a tab"
-          body="On a laptop, share the tab streaming your match. Tactics are drawn alongside in TIKI’s own surface — same brain, cleaner UX."
+          body="On a laptop, share the tab streaming your match. TIKI draws the tactical notes on its own surface."
         />
         <Feature
           eyebrow="Voices"
-          title="Three styles. One mind."
-          body="The Architect (cerebral), The Poet (lyrical), The Firework (manic). Pick the voice that fits the moment."
+          title="Pick the voice"
+          body="The Architect, The Poet, and The Firework. Pick the voice that fits the moment."
         />
       </section>
 

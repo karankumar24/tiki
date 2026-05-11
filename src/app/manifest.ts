@@ -7,7 +7,7 @@ import type { MetadataRoute } from "next";
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "TIKI — tactical co-watcher",
+    name: "TIKI: tactical co-watcher",
     short_name: "TIKI",
     description:
       "Watch football with tactics drawn live and voice commentary in the style you pick.",

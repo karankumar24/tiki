@@ -8,8 +8,8 @@ import {
 import type { TacticalMoment } from "@/types/moment";
 
 /**
- * Demo moments served at `/watch?demo=1` so the AR overlay works
- * even before API keys are wired. Each is a real few-shot example, schema-validated.
+ * Demo moments for `/demo`, shown before API keys are wired.
+ * Each one still passes the TacticalMoment schema.
  */
 export const cannedDemoMoments: TacticalMoment[] = [
   sceneLavolpianaArchitect.expectedJson as TacticalMoment,

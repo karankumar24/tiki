@@ -63,9 +63,9 @@ export const sceneLavolpianaArchitect: FewShotExample = {
   expectedJson: {
     id: "m_lavolpiana1",
     tMs: 0,
-    title: "Salida lavolpiana — pivot drops in",
+    title: "Pivot drops into the back line",
     summary:
-      "The single pivot has split the two centre-backs to form a temporary back three. Full-backs push high. Classic three-at-the-back build-up — invite the press, exit on a third-man combination.",
+      "The holding midfielder drops between the centre-backs, turning the build-up into a back three. The full-backs move higher, so the team can invite pressure and pass through it.",
     overlays: [
       {
         kind: "zone",
@@ -89,7 +89,7 @@ export const sceneLavolpianaArchitect: FewShotExample = {
       },
     ],
     voiceScript:
-      "Salida — the classic build-up idea. The six drops in. Three at the back. Now we wait for the press.",
+      "The six drops between the centre-backs. That gives them three at the back and a cleaner first pass.",
     voicePersona: "architect",
     confidence: 0.84,
   },
@@ -222,9 +222,9 @@ export const scenePressBackpassArchitect: FewShotExample = {
   expectedJson: {
     id: "m_pressbackp1",
     tMs: 0,
-    title: "Back-pass — they hunt",
+    title: "Back-pass starts the press",
     summary:
-      "Three attackers spring forward as the goalkeeper receives a back-pass. Coordinated arc, no escape lane wide. The trigger is the receiver facing his own goal — they will force a long ball.",
+      "The goalkeeper receives a back-pass and the front three jump together. One player presses the ball, while the others block the short exits.",
     overlays: [
       {
         kind: "arrow",
@@ -248,7 +248,7 @@ export const scenePressBackpassArchitect: FewShotExample = {
         label: "block lane",
       },
     ],
-    voiceScript: "The back-pass — now they hunt. Three sprinters. No way wide. The long ball comes.",
+    voiceScript: "That back-pass is the trigger. The front three go together and take away the easy pass wide.",
     voicePersona: "architect",
     confidence: 0.86,
   },
@@ -316,9 +316,9 @@ export const sceneHalfSpaceArchitect: FewShotExample = {
   expectedJson: {
     id: "m_halfspace1",
     tMs: 0,
-    title: "Half-space pocket — he turns",
+    title: "He turns between the lines",
     summary:
-      "Receiver in the right half-space, between the opposition midfield and defence. Half-turn, hips opening toward goal. From here the picture is enormous — vertical pass or carry into Zone 14.",
+      "He receives between midfield and defence with his body open. That first touch gives him a forward pass, a carry, or a shot setup near the edge of the box.",
     overlays: [
       {
         kind: "zone",
@@ -341,7 +341,7 @@ export const sceneHalfSpaceArchitect: FewShotExample = {
       },
     ],
     voiceScript:
-      "Between the lines. He turns. He sees. The half-space — that's where the goal begins.",
+      "He turns between the lines. Now the defence has to step out, and that opens the next pass.",
     voicePersona: "architect",
     confidence: 0.82,
   },
@@ -384,9 +384,9 @@ export const sceneSwitchArchitect: FewShotExample = {
   expectedJson: {
     id: "m_switch1",
     tMs: 0,
-    title: "Overload here — switch there",
+    title: "Overload left, switch right",
     summary:
-      "Six on the left, one on the right. The diagonal travels from strong-side defender to weak-side winger. You attract, you switch — positional-play school, simple geometry.",
+      "Most of the attack is crowded on the left, which pulls the defence across. The long diagonal finds the winger on the open side.",
     overlays: [
       {
         kind: "zone",
@@ -421,7 +421,7 @@ export const sceneSwitchArchitect: FewShotExample = {
       },
     ],
     voiceScript:
-      "You attract, you switch. Six on this side — one on the other. The geometry does the work.",
+      "They pull the defence to one side, then switch. The winger has space because everyone else moved left.",
     voicePersona: "architect",
     confidence: 0.85,
   },
@@ -618,9 +618,9 @@ export const sceneCounterAttackArchitect: FewShotExample = {
   expectedJson: {
     id: "m_counter1",
     tMs: 0,
-    title: "Counter — three on two, vertical",
+    title: "Three runners against two",
     summary:
-      "Turnover in midfield, three attackers break in numbers against two retreating defenders. The transition weapon — the carry, the run, the gap. Verticality before the rest defence resets.",
+      "The ball turns over in midfield and three attackers run at two defenders. The carrier can commit one defender, then release either runner.",
     overlays: [
       {
         kind: "arrow",
@@ -645,7 +645,7 @@ export const sceneCounterAttackArchitect: FewShotExample = {
       },
     ],
     voiceScript:
-      "Now — they go. Vertical. Three against two. This is the moment the rest defence is meant to stop.",
+      "Three against two. The carrier needs to draw one defender, then play the runner at the right moment.",
     voicePersona: "architect",
     confidence: 0.84,
   },

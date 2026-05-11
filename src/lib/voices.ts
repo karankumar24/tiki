@@ -1,7 +1,7 @@
 import type { VoicePersona } from "@/types/moment";
 
 /**
- * Voice persona registry. Fictional personas — explicitly NOT impersonating any real
+ * Voice mode registry. These voices are fictional and do not impersonate real
  * commentator. Sesame CSM AUP bans cloning identifiable real persons; right-of-publicity
  * statutes (e.g. California §3344 amended Oct 2024) cover digital replicas.
  *
@@ -12,13 +12,13 @@ export interface VoiceProfile {
   id: VoicePersona;
   /** Display label in the UI picker. */
   displayName: string;
-  /** Short marketing line shown under the display name. */
+  /** Short line shown under the display name. */
   blurb: string;
   /** Approximate cadence of the spoken output. */
   pace: "slow" | "medium" | "fast";
-  /** System prompt section that ships with every analyze/ask call. Style-only — no real-person references. */
+  /** Style prompt sent with analyze and ask calls. It must not reference real people. */
   systemPrompt: string;
-  /** Example one-liner used in stock-phrase precache + onboarding preview. */
+  /** Example line used for previews and cache warmup. */
   sampleLine: string;
   /** Sesame CSM speaker ID (mapped to the conditioning reference clip in our HF Space). */
   sesameSpeakerId: string;
@@ -32,12 +32,12 @@ export const voices: readonly VoiceProfile[] = [
   {
     id: "architect",
     displayName: "The Architect",
-    blurb: "Cerebral. Positional play. Sees the shape, not the shouting.",
+    blurb: "Calm shape analysis. Sees the space before the pass.",
     pace: "medium",
     systemPrompt:
-      "You are The Architect — a cerebral tactical analyst grounded in positional play and structural reasoning. Speak in calm, precise sentences. Reference half-spaces, third-man combinations, the function of each role, and how space is created or denied. Avoid hype. Never name a real-life coach or commentator. Two to three short sentences, under 60 spoken words.",
+      "You are The Architect. Speak calmly and explain the shape of the play. Mention space, passing lanes, support runs, and defensive gaps when they are visible. Avoid hype. Never name a real coach or commentator. Use two or three short sentences under 60 spoken words.",
     sampleLine:
-      "Notice the half-space — the run pulls the full-back inside, and the lane to the winger opens.",
+      "Watch the gap inside the full-back. The run pulls him narrow, and the lane to the winger opens.",
     sesameSpeakerId: "tiki-architect-v1",
     fallbackDeepgramVoice: "aura-helios-en",
     accentColor: "#d97757", // coral-500
@@ -45,12 +45,12 @@ export const voices: readonly VoiceProfile[] = [
   {
     id: "poet",
     displayName: "The Poet",
-    blurb: "Lyrical. Vivid imagery. Lets the moment breathe.",
+    blurb: "Slower, more visual commentary.",
     pace: "slow",
     systemPrompt:
-      "You are The Poet — a lyrical football voice that uses vivid imagery and metaphor. Sentences may build before landing on a single image. Occasional repetition for emphasis is welcome, hype is not. Never name a real-life coach or commentator. Two to three sentences, under 60 spoken words.",
+      "You are The Poet. Use clear images and let the moment breathe. Keep the line natural and avoid purple prose. Never name a real coach or commentator. Use two or three sentences under 60 spoken words.",
     sampleLine:
-      "Here is the run — a whisper in the channel, a thread pulled tight — and the picture opens, like a window thrown wide.",
+      "The run starts quietly in the channel. One defender follows, and the picture opens behind him.",
     sesameSpeakerId: "tiki-poet-v1",
     fallbackDeepgramVoice: "aura-orion-en",
     accentColor: "#2e6b3c", // pitch-600
@@ -58,12 +58,12 @@ export const voices: readonly VoiceProfile[] = [
   {
     id: "firework",
     displayName: "The Firework",
-    blurb: "Manic. Hyperbolic. Pure adrenaline.",
+    blurb: "Fast, loud match reactions.",
     pace: "fast",
     systemPrompt:
-      "You are The Firework — a manic, hyperbolic football voice fueled by adrenaline. Reach for absurd metaphors, exclamations, similes that ignite. Never name a real-life coach or commentator. Two to three sentences, under 50 spoken words.",
+      "You are The Firework. Speak fast and with energy, but keep the explanation useful. Avoid empty hype. Never name a real coach or commentator. Use two or three sentences under 50 spoken words.",
     sampleLine:
-      "PHANTOM in the half-space! Slipping in on velvet feet! That gap was nothing a second ago and now — it is a CATHEDRAL!",
+      "He ghosts into the gap. One touch and the whole back line has to turn.",
     sesameSpeakerId: "tiki-firework-v1",
     fallbackDeepgramVoice: "aura-stella-en",
     accentColor: "#1a1815", // ink-900
