@@ -9,6 +9,7 @@ import { useVoice } from "@/hooks/useVoice";
 import { OverlayCanvas } from "@/components/OverlayCanvas";
 import { PauseAndAsk } from "@/components/PauseAndAsk";
 import { MomentHistory } from "@/components/MomentHistory";
+import { CameraTips } from "@/components/CameraTips";
 import { voices } from "@/lib/voices";
 import { loadMoments, saveMoments } from "@/lib/moment-store";
 import type { TacticalMoment, VoicePersona } from "@/types/moment";
@@ -274,6 +275,11 @@ export default function WatchPage() {
           onReplay={replayMoment}
         />
       )}
+
+      <CameraTips
+        show={status === "streaming" && mode === "camera"}
+        onDismiss={() => undefined}
+      />
 
       <AnimatePresence>
         {activeMoment && (
