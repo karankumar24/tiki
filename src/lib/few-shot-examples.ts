@@ -67,23 +67,25 @@ export const sceneLavolpianaArchitect: FewShotExample = {
     summary:
       "The holding midfielder drops between the centre-backs, turning the build-up into a back three. The full-backs move higher, so the team can invite pressure and pass through it.",
     overlays: [
+      // Coords rotated 90° CW from original vertical-pitch authoring to match the
+      // horizontal broadcast pitch on /demo. (x,y) → (1-y, x).
       {
         kind: "zone",
         polygon: [
-          { x: 0.18, y: 0.62 },
-          { x: 0.5, y: 0.55 },
-          { x: 0.82, y: 0.62 },
-          { x: 0.82, y: 0.78 },
-          { x: 0.18, y: 0.78 },
+          { x: 0.38, y: 0.18 },
+          { x: 0.45, y: 0.5 },
+          { x: 0.38, y: 0.82 },
+          { x: 0.22, y: 0.82 },
+          { x: 0.22, y: 0.18 },
         ],
         color: "blue",
         label: "Back 3 in possession",
-        opacity: 0.25,
+        opacity: 0.35,
       },
       {
         kind: "arrow",
-        from: { x: 0.5, y: 0.4 },
-        to: { x: 0.5, y: 0.58 },
+        from: { x: 0.6, y: 0.5 },
+        to: { x: 0.42, y: 0.5 },
         color: "yellow",
         label: "6 drops in",
       },
@@ -226,24 +228,26 @@ export const scenePressBackpassArchitect: FewShotExample = {
     summary:
       "The goalkeeper receives a back-pass and the front three jump together. One player presses the ball, while the others block the short exits.",
     overlays: [
+      // Us attacking right: our front three press the opp keeper on the right.
+      // Arrows flow left-third → right-side keeper area.
       {
         kind: "arrow",
-        from: { x: 0.45, y: 0.32 },
-        to: { x: 0.52, y: 0.78 },
+        from: { x: 0.32, y: 0.45 },
+        to: { x: 0.78, y: 0.52 },
         color: "coral",
         label: "press",
       },
       {
         kind: "arrow",
-        from: { x: 0.3, y: 0.34 },
-        to: { x: 0.42, y: 0.78 },
+        from: { x: 0.34, y: 0.3 },
+        to: { x: 0.78, y: 0.42 },
         color: "coral",
         label: "shadow",
       },
       {
         kind: "arrow",
-        from: { x: 0.6, y: 0.34 },
-        to: { x: 0.62, y: 0.78 },
+        from: { x: 0.34, y: 0.6 },
+        to: { x: 0.78, y: 0.62 },
         color: "coral",
         label: "block lane",
       },
@@ -320,13 +324,16 @@ export const sceneHalfSpaceArchitect: FewShotExample = {
     summary:
       "He receives between midfield and defence with his body open. That first touch gives him a forward pass, a carry, or a shot setup near the edge of the box.",
     overlays: [
+      // Hand-rewritten for horizontal pitch (was a midfield-square on the vertical
+      // authoring). Half-space = narrow vertical channel between full-back and
+      // centre-back, in the attacking final third (right side when attacking right).
       {
         kind: "zone",
         polygon: [
-          { x: 0.55, y: 0.42 },
-          { x: 0.72, y: 0.42 },
-          { x: 0.72, y: 0.55 },
-          { x: 0.55, y: 0.55 },
+          { x: 0.62, y: 0.22 },
+          { x: 0.75, y: 0.22 },
+          { x: 0.75, y: 0.55 },
+          { x: 0.62, y: 0.55 },
         ],
         color: "yellow",
         label: "Half-space pocket",
@@ -334,8 +341,8 @@ export const sceneHalfSpaceArchitect: FewShotExample = {
       },
       {
         kind: "arrow",
-        from: { x: 0.62, y: 0.48 },
-        to: { x: 0.7, y: 0.28 },
+        from: { x: 0.7, y: 0.4 },
+        to: { x: 0.85, y: 0.42 },
         color: "coral",
         label: "next pass",
       },
@@ -398,7 +405,7 @@ export const sceneSwitchArchitect: FewShotExample = {
         ],
         color: "blue",
         label: "Overload",
-        opacity: 0.25,
+        opacity: 0.35,
       },
       {
         kind: "arrow",
@@ -417,7 +424,7 @@ export const sceneSwitchArchitect: FewShotExample = {
         ],
         color: "coral",
         label: "Free",
-        opacity: 0.25,
+        opacity: 0.35,
       },
     ],
     voiceScript:
@@ -622,26 +629,29 @@ export const sceneCounterAttackArchitect: FewShotExample = {
     summary:
       "The ball turns over in midfield and three attackers run at two defenders. The carrier can commit one defender, then release either runner.",
     overlays: [
+      // Coords rotated 90° CW from original vertical-pitch authoring. (x,y) → (1-y, x).
       {
         kind: "arrow",
-        from: { x: 0.4, y: 0.55 },
-        to: { x: 0.5, y: 0.25 },
+        from: { x: 0.45, y: 0.4 },
+        to: { x: 0.75, y: 0.5 },
         color: "yellow",
         label: "carrier",
       },
+      // On horizontal pitch attacking right: the top half is the right wing
+      // (looking from behind our goal), the bottom half is the left wing.
       {
         kind: "arrow",
-        from: { x: 0.25, y: 0.5 },
-        to: { x: 0.35, y: 0.18 },
+        from: { x: 0.5, y: 0.25 },
+        to: { x: 0.82, y: 0.35 },
         color: "coral",
-        label: "left run",
+        label: "right run",
       },
       {
         kind: "arrow",
-        from: { x: 0.65, y: 0.5 },
-        to: { x: 0.72, y: 0.2 },
+        from: { x: 0.5, y: 0.65 },
+        to: { x: 0.8, y: 0.72 },
         color: "coral",
-        label: "right run",
+        label: "left run",
       },
     ],
     voiceScript:
