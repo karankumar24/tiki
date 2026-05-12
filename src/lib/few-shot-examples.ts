@@ -228,28 +228,33 @@ export const scenePressBackpassArchitect: FewShotExample = {
     summary:
       "The goalkeeper receives a back-pass and the front three jump together. One player presses the ball, while the others block the short exits.",
     overlays: [
-      // Us attacking right: our front three press the opp keeper on the right.
-      // Arrows flow left-third → right-side keeper area.
+      // Us attacking right: front three press the opp keeper on the right.
+      // Arrows flow from each presser's starting position toward a convergence
+      // point near the keeper, curving inward so they read as a coordinated
+      // press, not parallel racing stripes.
       {
         kind: "arrow",
         from: { x: 0.32, y: 0.45 },
-        to: { x: 0.78, y: 0.52 },
+        to: { x: 0.82, y: 0.5 },
         color: "coral",
         label: "press",
+        curve: 0,
       },
       {
         kind: "arrow",
-        from: { x: 0.34, y: 0.3 },
-        to: { x: 0.78, y: 0.42 },
+        from: { x: 0.34, y: 0.28 },
+        to: { x: 0.82, y: 0.5 },
         color: "coral",
         label: "shadow",
+        curve: 0.25,
       },
       {
         kind: "arrow",
-        from: { x: 0.34, y: 0.6 },
-        to: { x: 0.78, y: 0.62 },
+        from: { x: 0.34, y: 0.62 },
+        to: { x: 0.82, y: 0.5 },
         color: "coral",
         label: "block lane",
+        curve: -0.25,
       },
     ],
     voiceScript: "That back-pass is the trigger. The front three go together and take away the easy pass wide.",

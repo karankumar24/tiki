@@ -9,6 +9,14 @@ import type { Overlay, TacticalMoment } from "@/types/moment";
  *
  * Coordinates are normalized 0..1 of the parent rect.
  * Convention: x=0..1 left-to-right, y=0..1 top-to-bottom (landscape pitch, goals left/right).
+ *
+ * Style rules locked 2026-05-11:
+ * - Arrowheads are sized in userSpaceOnUse so they DON'T scale with stroke-width
+ * - Glow filter is soft (stdDev=1) — not the neon-marker look
+ * - SVG keeps native aspect ratio (xMidYMid meet) so arrowhead triangles don't squash
+ * - Arrows render as paths with optional `curve` field (Bezier control point offset
+ *   perpendicular to direction) so multiple converging arrows can look like a true
+ *   press, not racing stripes
  */
 
 const COLOR_MAP: Record<string, string> = {
@@ -18,6 +26,9 @@ const COLOR_MAP: Record<string, string> = {
   green: "#3f8a50",
   white: "#faf7ee",
 };
+
+const VIEW_W = 1000;
+const VIEW_H = 562;
 
 interface OverlayCanvasProps {
   moment: TacticalMoment | null;
@@ -30,50 +41,32 @@ export function OverlayCanvas({ moment, className = "" }: OverlayCanvasProps) {
       role="img"
       aria-label={moment?.title ?? "Tactical overlay (idle)"}
       className={`pointer-events-none absolute inset-0 h-full w-full ${className}`}
-      viewBox="0 0 1000 562" // 16:9 landscape; overlay coordinates rescale to vBox
-      preserveAspectRatio="none"
+      viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+      preserveAspectRatio="xMidYMid meet"
     >
-      {moment && (
-        <desc>{moment.summary}</desc>
-      )}
+      {moment && <desc>{moment.summary}</desc>}
       <defs>
-        <filter id="tiki-glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="3" result="blur" />
+        <filter id="tiki-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="1" result="blur" />
           <feMerge>
             <feMergeNode in="blur" />
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
-        <marker
-          id="arrowhead-coral"
-          markerWidth="12"
-          markerHeight="12"
-          refX="9"
-          refY="6"
-          orient="auto"
-        >
-          <path d="M 0 0 L 12 6 L 0 12 z" fill="#d97757" />
-        </marker>
-        <marker
-          id="arrowhead-yellow"
-          markerWidth="12"
-          markerHeight="12"
-          refX="9"
-          refY="6"
-          orient="auto"
-        >
-          <path d="M 0 0 L 12 6 L 0 12 z" fill="#f2c94c" />
-        </marker>
-        <marker
-          id="arrowhead-blue"
-          markerWidth="12"
-          markerHeight="12"
-          refX="9"
-          refY="6"
-          orient="auto"
-        >
-          <path d="M 0 0 L 12 6 L 0 12 z" fill="#5b8def" />
-        </marker>
+        {(["coral", "yellow", "blue", "green", "white"] as const).map((c) => (
+          <marker
+            key={c}
+            id={`arrowhead-${c}`}
+            markerWidth="7"
+            markerHeight="7"
+            refX="5.5"
+            refY="3.5"
+            orient="auto"
+            markerUnits="userSpaceOnUse"
+          >
+            <path d="M 0 0 L 7 3.5 L 0 7 z" fill={COLOR_MAP[c]} />
+          </marker>
+        ))}
       </defs>
 
       <AnimatePresence mode="popLayout">
@@ -85,13 +78,34 @@ export function OverlayCanvas({ moment, className = "" }: OverlayCanvasProps) {
   );
 }
 
+/**
+ * Build a Bezier path from (x1,y1) to (x2,y2). If curve != 0 the path bends by
+ * `curve` units of half-length perpendicular to the line direction.
+ */
+function arrowPath(x1: number, y1: number, x2: number, y2: number, curve: number): string {
+  if (!curve) return `M ${x1} ${y1} L ${x2} ${y2}`;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len === 0) return `M ${x1} ${y1} L ${x2} ${y2}`;
+  // Perpendicular unit vector (rotated +90°).
+  const nx = -dy / len;
+  const ny = dx / len;
+  const offset = curve * len * 0.35;
+  const cx = (x1 + x2) / 2 + nx * offset;
+  const cy = (y1 + y2) / 2 + ny * offset;
+  return `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`;
+}
+
 function OverlayNode({ overlay, index }: { overlay: Overlay; index: number }) {
   if (overlay.kind === "arrow") {
     const color = COLOR_MAP[overlay.color] ?? "#d97757";
-    const x1 = overlay.from.x * 1000;
-    const y1 = overlay.from.y * 562;
-    const x2 = overlay.to.x * 1000;
-    const y2 = overlay.to.y * 562;
+    const x1 = overlay.from.x * VIEW_W;
+    const y1 = overlay.from.y * VIEW_H;
+    const x2 = overlay.to.x * VIEW_W;
+    const y2 = overlay.to.y * VIEW_H;
+    const d = arrowPath(x1, y1, x2, y2, overlay.curve ?? 0);
+    const markerColor = overlay.color in COLOR_MAP ? overlay.color : "coral";
     return (
       <motion.g
         initial={{ opacity: 0 }}
@@ -99,29 +113,32 @@ function OverlayNode({ overlay, index }: { overlay: Overlay; index: number }) {
         exit={{ opacity: 0 }}
         transition={{ delay: 0.08 * index, duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
       >
-        <motion.line
-          x1={x1}
-          y1={y1}
-          x2={x2}
-          y2={y2}
+        <motion.path
+          d={d}
+          fill="none"
           stroke={color}
-          strokeWidth={5}
+          strokeWidth={3}
           strokeLinecap="round"
           filter="url(#tiki-glow)"
-          markerEnd={`url(#arrowhead-${overlay.color in COLOR_MAP ? overlay.color : "coral"})`}
+          markerEnd={`url(#arrowhead-${markerColor})`}
           initial={{ pathLength: 0 }}
           animate={{ pathLength: 1 }}
           transition={{ duration: 0.6, delay: 0.08 * index + 0.05, ease: [0.16, 1, 0.3, 1] }}
         />
         {overlay.label && (
+          // Label sits at the START of the arrow, not the end. This avoids the
+          // mashup that happens when N arrows converge to the same destination
+          // (e.g. press scenes where every runner ends at the keeper).
           <motion.text
-            x={x2 + 10}
-            y={y2 + 6}
+            x={x1 - 6}
+            y={y1 + 4}
+            textAnchor="end"
             fontFamily="var(--font-jetbrains)"
-            fontSize="16"
+            fontSize="13"
+            fontWeight="600"
             fill={color}
-            initial={{ opacity: 0, y: y2 + 14 }}
-            animate={{ opacity: 1, y: y2 + 6 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             transition={{ delay: 0.08 * index + 0.4, duration: 0.3 }}
           >
             {overlay.label}
@@ -133,7 +150,7 @@ function OverlayNode({ overlay, index }: { overlay: Overlay; index: number }) {
 
   if (overlay.kind === "zone") {
     const color = COLOR_MAP[overlay.color] ?? "#d97757";
-    const points = overlay.polygon.map((p) => `${p.x * 1000},${p.y * 562}`).join(" ");
+    const points = overlay.polygon.map((p) => `${p.x * VIEW_W},${p.y * VIEW_H}`).join(" ");
     return (
       <motion.g
         initial={{ opacity: 0 }}
@@ -144,9 +161,9 @@ function OverlayNode({ overlay, index }: { overlay: Overlay; index: number }) {
         <motion.polygon
           points={points}
           fill={color}
-          fillOpacity={overlay.opacity ?? 0.25}
+          fillOpacity={overlay.opacity ?? 0.3}
           stroke={color}
-          strokeWidth={2}
+          strokeWidth={1.5}
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           style={{ transformOrigin: "center" }}
@@ -154,10 +171,11 @@ function OverlayNode({ overlay, index }: { overlay: Overlay; index: number }) {
         />
         {overlay.label && (
           <text
-            x={overlay.polygon[0].x * 1000 + 8}
-            y={overlay.polygon[0].y * 562 + 18}
+            x={overlay.polygon[0].x * VIEW_W + 8}
+            y={overlay.polygon[0].y * VIEW_H + 18}
             fontFamily="var(--font-jetbrains)"
-            fontSize="14"
+            fontSize="13"
+            fontWeight="600"
             fill={color}
           >
             {overlay.label}
@@ -177,21 +195,20 @@ function OverlayNode({ overlay, index }: { overlay: Overlay; index: number }) {
         transition={{ delay: 0.08 * index, duration: 0.3, ease: [0.5, 1.4, 0.5, 1] }}
       >
         <circle
-          cx={overlay.position.x * 1000}
-          cy={overlay.position.y * 562}
-          r={14}
+          cx={overlay.position.x * VIEW_W}
+          cy={overlay.position.y * VIEW_H}
+          r={11}
           fill={teamColor}
           stroke="#faf7ee"
-          strokeWidth={2}
-          filter="url(#tiki-glow)"
+          strokeWidth={1.5}
         />
         {overlay.jersey && (
           <text
-            x={overlay.position.x * 1000}
-            y={overlay.position.y * 562 + 5}
+            x={overlay.position.x * VIEW_W}
+            y={overlay.position.y * VIEW_H + 4}
             textAnchor="middle"
             fontFamily="var(--font-jetbrains)"
-            fontSize="14"
+            fontSize="12"
             fontWeight="700"
             fill="#faf7ee"
           >
