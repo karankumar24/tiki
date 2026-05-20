@@ -30,13 +30,17 @@ export default function WatchPage() {
   const [askOpen, setAskOpen] = useState(false);
   const [samplerState, setSamplerState] = useState<{ state: string; intervalMs: number; framesSeen: number }>({ state: "IDLE", intervalMs: 4000, framesSeen: 0 });
   const frameCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const activeMomentTimerRef = useRef<number | null>(null);
   const { speak, speaking, audioRef } = useVoice();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    setIsMobile(window.matchMedia("(pointer: coarse), (max-width: 768px)").matches);
-    const restored = loadMoments();
-    if (restored.length > 0) setMoments(restored);
+    const id = window.setTimeout(() => {
+      setIsMobile(window.matchMedia("(pointer: coarse), (max-width: 768px)").matches);
+      const restored = loadMoments();
+      if (restored.length > 0) setMoments(restored);
+    }, 0);
+    return () => window.clearTimeout(id);
   }, []);
 
   useEffect(() => {
@@ -44,35 +48,49 @@ export default function WatchPage() {
   }, [moments]);
 
   useEffect(() => {
-    if (videoRef.current && stream && videoRef.current.srcObject !== stream) {
-      videoRef.current.srcObject = stream;
-      videoRef.current.play().catch(() => undefined);
+    const video = videoRef.current;
+    if (!video) return;
+    if (stream) {
+      if (video.srcObject !== stream) {
+        video.srcObject = stream;
+        video.play().catch(() => undefined);
+      }
+      return;
     }
+    if (video.srcObject) video.srcObject = null;
   }, [stream]);
+
+  useEffect(() => {
+    return () => {
+      if (activeMomentTimerRef.current) window.clearTimeout(activeMomentTimerRef.current);
+    };
+  }, []);
+
+  const scheduleMomentExpiry = useCallback((momentId: string) => {
+    if (activeMomentTimerRef.current) window.clearTimeout(activeMomentTimerRef.current);
+    activeMomentTimerRef.current = window.setTimeout(() => {
+      setActiveMoment((cur) => (cur?.id === momentId ? null : cur));
+      activeMomentTimerRef.current = null;
+    }, MOMENT_SHELF_LIFE_MS);
+  }, []);
 
   const onMomentFire = useCallback(
     (m: TacticalMoment) => {
       setMoments((prev) => [...prev, m].slice(-20));
       setActiveMoment(m);
       void speak(m.voiceScript, m.voicePersona);
-      window.setTimeout(
-        () => setActiveMoment((cur) => (cur?.id === m.id ? null : cur)),
-        MOMENT_SHELF_LIFE_MS,
-      );
+      scheduleMomentExpiry(m.id);
     },
-    [speak],
+    [scheduleMomentExpiry, speak],
   );
 
   const replayMoment = useCallback(
     (m: TacticalMoment) => {
       setActiveMoment(m);
       void speak(m.voiceScript, m.voicePersona);
-      window.setTimeout(
-        () => setActiveMoment((cur) => (cur?.id === m.id ? null : cur)),
-        MOMENT_SHELF_LIFE_MS,
-      );
+      scheduleMomentExpiry(m.id);
     },
-    [speak],
+    [scheduleMomentExpiry, speak],
   );
 
   const { submit } = useAnalyze({
@@ -94,10 +112,14 @@ export default function WatchPage() {
     c.height = Math.round(w * ratio);
     const ctx = c.getContext("2d");
     if (!ctx) return null;
-    ctx.drawImage(v, 0, 0, c.width, c.height);
-    return await new Promise<Blob | null>((resolve) =>
-      c.toBlob(resolve, "image/jpeg", 0.8),
-    );
+    try {
+      ctx.drawImage(v, 0, 0, c.width, c.height);
+      return await new Promise<Blob | null>((resolve) =>
+        c.toBlob(resolve, "image/jpeg", 0.8),
+      );
+    } catch {
+      return null;
+    }
   }, []);
 
   const samplerStateOpts = useMemo(
@@ -171,11 +193,17 @@ export default function WatchPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 flex items-center justify-center bg-cream-100/90 text-ink-900"
+            className="absolute inset-0 flex flex-col items-center justify-center bg-cream-100/90 text-ink-900 p-8"
           >
             <p className="font-mono text-sm uppercase tracking-widest text-coral-600">
               waiting for permission…
             </p>
+            <button
+              onClick={stop}
+              className="mt-6 rounded-full border border-ink-900/20 px-5 py-2 text-sm text-ink-800 transition-colors hover:bg-cream-200"
+            >
+              Cancel
+            </button>
           </motion.div>
         )}
 

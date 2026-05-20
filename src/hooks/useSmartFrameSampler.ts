@@ -57,10 +57,11 @@ export function useSmartFrameSampler(
   const sampleOptsRef = useRef(sampleOpts);
   const lastStateRef = useRef<{ state: string; intervalMs: number; framesSeen: number } | null>(null);
 
-  // Keep refs in sync with latest render values (no effect needed).
-  onNovelFrameRef.current = onNovelFrame;
-  onStateRef.current = onState;
-  sampleOptsRef.current = sampleOpts;
+  useEffect(() => {
+    onNovelFrameRef.current = onNovelFrame;
+    onStateRef.current = onState;
+    sampleOptsRef.current = sampleOpts;
+  }, [onNovelFrame, onState, sampleOpts]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -116,20 +117,22 @@ export function useSmartFrameSampler(
         framesSeen: machine.stats().framesSeen,
       };
       const prev = lastStateRef.current;
-      if (
-        !prev ||
-        prev.state !== nextState.state ||
-        prev.intervalMs !== nextState.intervalMs ||
-        prev.framesSeen !== nextState.framesSeen
-      ) {
+      if (!prev || prev.state !== nextState.state || prev.intervalMs !== nextState.intervalMs) {
         lastStateRef.current = nextState;
         onStateRef.current?.(nextState);
+      } else {
+        lastStateRef.current = nextState;
       }
 
       // 2) Only forward novel frames downstream
       if (sceneChanged || machine.state === "ACTIVE") {
-        const frame = await sampleFrame(v, sampleC, sampleOptsRef.current);
-        if (frame && !cancelled) onNovelFrameRef.current(frame);
+        try {
+          const frame = await sampleFrame(v, sampleC, sampleOptsRef.current);
+          if (frame && !cancelled) onNovelFrameRef.current(frame);
+        } catch {
+          // Canvas/video capture can fail for transient browser media states.
+          // Keep the sampler alive and try again on the next interval.
+        }
       }
 
       timerId = window.setTimeout(tick, machine.intervalMs());
@@ -141,10 +144,9 @@ export function useSmartFrameSampler(
       if (timerId) window.clearTimeout(timerId);
       // Reset machine so next mount gets a fresh one with latest stateOpts.
       machineRef.current = null;
+      lastHashRef.current = "";
+      lastStateRef.current = null;
     };
-    // Intentionally omitting onNovelFrame, onState, sampleOpts — those are accessed
-    // via refs above. Only structural inputs that require restarting the tick loop
-    // belong here.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Only structural inputs that require restarting the tick loop belong here.
   }, [videoRef, enabled, sceneChangeThreshold, stateOpts]);
 }

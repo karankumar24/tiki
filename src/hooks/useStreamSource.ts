@@ -39,8 +39,10 @@ export function useStreamSource(): UseStreamSourceReturn {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [error, setError] = useState<string | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const requestSeqRef = useRef(0);
 
   const stop = useCallback(() => {
+    requestSeqRef.current++;
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
     setStream(null);
@@ -68,6 +70,11 @@ export function useStreamSource(): UseStreamSourceReturn {
       return;
     }
 
+    requestSeqRef.current++;
+    const requestSeq = requestSeqRef.current;
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    setStream(null);
     setStatus("requesting");
     setError(null);
     setMode(next);
@@ -111,6 +118,11 @@ export function useStreamSource(): UseStreamSourceReturn {
         } as DisplayMediaStreamOptions);
       }
 
+      if (requestSeqRef.current !== requestSeq) {
+        s.getTracks().forEach((t) => t.stop());
+        return;
+      }
+
       streamRef.current = s;
       setStream(s);
       setStatus("streaming");
@@ -130,6 +142,7 @@ export function useStreamSource(): UseStreamSourceReturn {
         }
       });
     } catch (e) {
+      if (requestSeqRef.current !== requestSeq) return;
       const err = e as DOMException;
       if (
         err.name === "NotAllowedError" ||

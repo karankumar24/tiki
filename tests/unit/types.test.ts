@@ -152,4 +152,56 @@ describe("type guards", () => {
     expect(parsed.id).toBe("m_xyz");
     expect(parsed.overlays).toHaveLength(1);
   });
+
+  it("rejects non-finite numeric fields", () => {
+    expect(() =>
+      TacticalMomentSchema.parse({
+        id: "m_inf",
+        tMs: Number.POSITIVE_INFINITY,
+        title: "x",
+        summary: "y",
+        overlays: [],
+        voiceScript: "z",
+        voicePersona: "architect",
+        confidence: 0.7,
+      }),
+    ).toThrow();
+
+    expect(isArrow({
+      kind: "arrow",
+      from: { x: Number.NaN, y: 0.4 },
+      to: { x: 0.4, y: 0.3 },
+      color: "coral",
+    })).toBe(false);
+
+    expect(isArrow({
+      kind: "arrow",
+      from: { x: 0.2, y: 0.4 },
+      to: { x: 0.4, y: 0.3 },
+      color: "coral",
+      curve: Number.NEGATIVE_INFINITY,
+    })).toBe(false);
+
+    expect(isZone({
+      kind: "zone",
+      polygon: [
+        { x: 0, y: 0 },
+        { x: 0.2, y: 0 },
+        { x: 0.2, y: 0.2 },
+      ],
+      color: "yellow",
+      opacity: Number.POSITIVE_INFINITY,
+    })).toBe(false);
+
+    expect(isTacticalMoment({
+      id: "m_confidence",
+      tMs: 0,
+      title: "x",
+      summary: "y",
+      overlays: [],
+      voiceScript: "z",
+      voicePersona: "architect",
+      confidence: Number.NaN,
+    })).toBe(false);
+  });
 });

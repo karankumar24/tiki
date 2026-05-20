@@ -8,13 +8,25 @@ import {
 } from "@/types/moment";
 import { pickModel } from "@/lib/ai-gateway";
 import { buildAnalyzePrompt } from "@/lib/vision-prompts";
+import { clientAddress, rateLimit, rateLimitHeaders } from "@/lib/rate-limit";
+import { cleanTextField, hasMatchingImageSignature } from "@/lib/request-guards";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const MAX_FRAME_BYTES = 2 * 1024 * 1024; // 2 MB cap per vision-llm-accuracy dossier
+const ANALYZE_LIMIT = 30;
+const ANALYZE_WINDOW_MS = 60_000;
 
 export async function POST(req: Request): Promise<Response> {
+  const limited = rateLimit(`analyze:${clientAddress(req)}`, ANALYZE_LIMIT, ANALYZE_WINDOW_MS);
+  if (!limited.ok) {
+    return NextResponse.json(
+      { error: "too many analyze requests" },
+      { status: 429, headers: rateLimitHeaders(limited) },
+    );
+  }
+
   let form: FormData;
   try {
     form = await req.formData();
@@ -36,14 +48,14 @@ export async function POST(req: Request): Promise<Response> {
   const personaParsed = VoicePersonaSchema.safeParse(form.get("voicePersona") ?? "architect");
   const voicePersona = personaParsed.success ? personaParsed.data : "architect";
 
-  const focusTeam = (() => {
-    const v = form.get("focusTeam");
-    return typeof v === "string" && v.length > 0 && v.length <= 40 ? v : undefined;
-  })();
+  const focusTeam = cleanTextField(form.get("focusTeam"), 40) ?? undefined;
 
   const prompt = buildAnalyzePrompt({ voicePersona, focusTeam });
   const bytes = new Uint8Array(await frame.arrayBuffer());
-  const mediaType = (frame.type && frame.type.startsWith("image/")) ? frame.type : "image/jpeg";
+  const mediaType = frame.type || "image/jpeg";
+  if (!hasMatchingImageSignature(mediaType, bytes)) {
+    return NextResponse.json({ error: "unsupported image frame" }, { status: 415 });
+  }
 
   try {
     const result = await generateObject({
@@ -68,11 +80,10 @@ export async function POST(req: Request): Promise<Response> {
     }
     const moment = TacticalMomentSchema.parse({ ...obj, tMs });
     return NextResponse.json(moment);
-  } catch (err) {
-    const e = err as Error;
+  } catch {
     // Soft-fail: treat as skip so the client doesn't hammer the route on bad frames.
     return NextResponse.json(
-      { skip: true, error: e.message ?? "analyze failed" },
+      { skip: true, error: "analyze failed" },
       { status: 200 },
     );
   }

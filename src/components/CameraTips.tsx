@@ -21,7 +21,10 @@ export function CameraTips({ show, onDismiss }: CameraTipsProps) {
 
   useEffect(() => {
     if (typeof globalThis.localStorage === "undefined") return;
-    setHasSeen(globalThis.localStorage.getItem(SEEN_KEY) === "1");
+    const id = window.setTimeout(() => {
+      setHasSeen(globalThis.localStorage.getItem(SEEN_KEY) === "1");
+    }, 0);
+    return () => window.clearTimeout(id);
   }, []);
 
   const dismiss = () => {

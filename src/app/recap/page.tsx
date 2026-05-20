@@ -15,8 +15,11 @@ export default function RecapPage() {
   const { speak, stop } = useVoice();
 
   useEffect(() => {
-    setMoments(loadMoments());
-    setHydrated(true);
+    const id = window.setTimeout(() => {
+      setMoments(loadMoments());
+      setHydrated(true);
+    }, 0);
+    return () => window.clearTimeout(id);
   }, []);
 
   const playOne = (m: TacticalMoment) => {

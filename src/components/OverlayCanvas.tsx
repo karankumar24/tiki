@@ -13,7 +13,7 @@ import type { Overlay, TacticalMoment } from "@/types/moment";
  * Style rules locked 2026-05-11:
  * - Arrowheads are sized in userSpaceOnUse so they DON'T scale with stroke-width
  * - Glow filter is soft (stdDev=1) — not the neon-marker look
- * - SVG keeps native aspect ratio (xMidYMid meet) so arrowhead triangles don't squash
+ * - SVG keeps native aspect ratio (xMidYMid slice) to match the object-cover video crop
  * - Arrows render as paths with optional `curve` field (Bezier control point offset
  *   perpendicular to direction) so multiple converging arrows can look like a true
  *   press, not racing stripes
@@ -33,16 +33,21 @@ const VIEW_H = 562;
 interface OverlayCanvasProps {
   moment: TacticalMoment | null;
   className?: string;
+  preserveAspectRatio?: string;
 }
 
-export function OverlayCanvas({ moment, className = "" }: OverlayCanvasProps) {
+export function OverlayCanvas({
+  moment,
+  className = "",
+  preserveAspectRatio = "xMidYMid slice",
+}: OverlayCanvasProps) {
   return (
     <svg
       role="img"
       aria-label={moment?.title ?? "Tactical overlay (idle)"}
       className={`pointer-events-none absolute inset-0 h-full w-full ${className}`}
       viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-      preserveAspectRatio="xMidYMid meet"
+      preserveAspectRatio={preserveAspectRatio}
     >
       {moment && <desc>{moment.summary}</desc>}
       <defs>

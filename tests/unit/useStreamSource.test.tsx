@@ -8,6 +8,16 @@ function makeMockStream(): MediaStream {
   } as unknown as MediaStream;
 }
 
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
 describe("useStreamSource", () => {
   let getUserMedia: ReturnType<typeof vi.fn>;
   let getDisplayMedia: ReturnType<typeof vi.fn>;
@@ -128,5 +138,32 @@ describe("useStreamSource", () => {
       await result.current.start("display");
     });
     expect(globalThis.localStorage.getItem("tiki:last-mode")).toBe("display");
+  });
+
+  it("can cancel a pending display permission request and ignore a late stream", async () => {
+    const pending = deferred<MediaStream>();
+    const lateStop = vi.fn();
+    getDisplayMedia.mockReturnValueOnce(pending.promise);
+    const { result } = renderHook(() => useStreamSource());
+
+    let startPromise!: Promise<void>;
+    act(() => {
+      startPromise = result.current.start("display");
+    });
+    await waitFor(() => expect(result.current.status).toBe("requesting"));
+
+    await act(async () => {
+      result.current.stop();
+    });
+    expect(result.current.status).toBe("idle");
+
+    await act(async () => {
+      pending.resolve({ getTracks: () => [{ stop: lateStop }] } as unknown as MediaStream);
+      await startPromise;
+    });
+
+    expect(lateStop).toHaveBeenCalled();
+    expect(result.current.status).toBe("idle");
+    expect(result.current.stream).toBeNull();
   });
 });

@@ -30,20 +30,32 @@ export function useFrameSampler(
   const lastSampleAtRef = useRef(0);
 
   const { fps = 0.5, enabled = true, onFrame, ...sampleOpts } = opts;
+  const safeFps = Number.isFinite(fps) && fps > 0 ? fps : 0.5;
+  const onFrameRef = useRef(onFrame);
+  const sampleOptsRef = useRef(sampleOpts);
+
+  useEffect(() => {
+    onFrameRef.current = onFrame;
+    sampleOptsRef.current = sampleOpts;
+  }, [onFrame, sampleOpts]);
 
   const handler = useCallback(
     async (videoEl: HTMLVideoElement, canvas: HTMLCanvasElement) => {
-      const minIntervalMs = Math.round(1000 / fps);
+      const minIntervalMs = Math.round(1000 / safeFps);
       const now =
         typeof performance !== "undefined" && typeof performance.now === "function"
           ? performance.now()
           : Date.now();
       if (now - lastSampleAtRef.current < minIntervalMs) return;
       lastSampleAtRef.current = now;
-      const frame = await sampleFrame(videoEl, canvas, sampleOpts);
-      if (frame) onFrame(frame);
+      try {
+        const frame = await sampleFrame(videoEl, canvas, sampleOptsRef.current);
+        if (frame && !cancelledRef.current) onFrameRef.current(frame);
+      } catch {
+        // Transient canvas/media failures should not terminate the sampler loop.
+      }
     },
-    [fps, onFrame, sampleOpts],
+    [safeFps],
   );
 
   useEffect(() => {
@@ -53,30 +65,34 @@ export function useFrameSampler(
       canvasRef.current = document.createElement("canvas");
     }
 
-    let rafId = 0;
-
     type VideoWithRVFC = HTMLVideoElement & {
       requestVideoFrameCallback?: (cb: () => void) => number;
       cancelVideoFrameCallback?: (id: number) => void;
     };
+
+    let timeoutId: number | undefined;
+    let videoFrameId: number | null = null;
+    let videoWithFrameCallback: VideoWithRVFC | null = null;
 
     const loop = () => {
       if (cancelledRef.current) return;
       const v = videoRef.current as VideoWithRVFC | null;
       const c = canvasRef.current;
       if (!v || !c) {
-        rafId = window.setTimeout(loop, 250);
+        timeoutId = window.setTimeout(loop, 250);
         return;
       }
       if (typeof v.requestVideoFrameCallback === "function") {
-        v.requestVideoFrameCallback(() => {
+        videoWithFrameCallback = v;
+        videoFrameId = v.requestVideoFrameCallback(() => {
+          videoFrameId = null;
           if (cancelledRef.current) return;
           void handler(v, c);
-          rafId = window.setTimeout(loop, 0);
+          timeoutId = window.setTimeout(loop, 0);
         });
       } else {
         void handler(v, c);
-        rafId = window.setTimeout(loop, Math.round(1000 / fps));
+        timeoutId = window.setTimeout(loop, Math.round(1000 / safeFps));
       }
     };
 
@@ -84,7 +100,14 @@ export function useFrameSampler(
 
     return () => {
       cancelledRef.current = true;
-      if (rafId) window.clearTimeout(rafId);
+      if (timeoutId) window.clearTimeout(timeoutId);
+      if (
+        videoFrameId !== null &&
+        videoWithFrameCallback &&
+        typeof videoWithFrameCallback.cancelVideoFrameCallback === "function"
+      ) {
+        videoWithFrameCallback.cancelVideoFrameCallback(videoFrameId);
+      }
     };
-  }, [videoRef, enabled, fps, handler]);
+  }, [videoRef, enabled, safeFps, handler]);
 }

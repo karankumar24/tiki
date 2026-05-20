@@ -392,13 +392,13 @@ export const sceneHalfSpaceFirework: FewShotExample = {
 export const sceneSwitchArchitect: FewShotExample = {
   id: "m_switch1",
   description:
-    "Wide camera. Six attackers crowded on the left flank (ball-side overload). A long diagonal pass mid-flight, travelling roughly 50m across the pitch. On the right wing, a lone winger makes a forward run into space — the entire right channel is empty.",
+    "Wide camera. Six attackers crowded on the ball-side flank. A long diagonal pass mid-flight, travelling roughly 50m across the pitch. On the far side, a lone winger makes a forward run into space — the entire far channel is empty.",
   expectedJson: {
     id: "m_switch1",
     tMs: 0,
-    title: "Overload left, switch right",
+    title: "Overload one side, switch out",
     summary:
-      "Most of the attack is crowded on the left, which pulls the defence across. The long diagonal finds the winger on the open side.",
+      "Most of the attack is crowded on the ball side, which pulls the defence across. The long diagonal finds the winger on the open side.",
     overlays: [
       {
         kind: "zone",
@@ -433,7 +433,7 @@ export const sceneSwitchArchitect: FewShotExample = {
       },
     ],
     voiceScript:
-      "They pull the defence to one side, then switch. The winger has space because everyone else moved left.",
+      "They pull the defence to one side, then switch away. The winger has space because everyone else moved across.",
     voicePersona: "architect",
     confidence: 0.85,
   },
@@ -642,21 +642,21 @@ export const sceneCounterAttackArchitect: FewShotExample = {
         color: "yellow",
         label: "carrier",
       },
-      // On horizontal pitch attacking right: the top half is the right wing
-      // (looking from behind our goal), the bottom half is the left wing.
+      // On a horizontal pitch while attacking right, the top half is the
+      // attacker's left channel; the bottom half is the right channel.
       {
         kind: "arrow",
         from: { x: 0.5, y: 0.25 },
         to: { x: 0.82, y: 0.35 },
         color: "coral",
-        label: "right run",
+        label: "left run",
       },
       {
         kind: "arrow",
         from: { x: 0.5, y: 0.65 },
         to: { x: 0.8, y: 0.72 },
         color: "coral",
-        label: "left run",
+        label: "right run",
       },
     ],
     voiceScript:

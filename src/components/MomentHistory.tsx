@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { motion } from "framer-motion";
 import type { TacticalMoment } from "@/types/moment";
 
@@ -18,6 +19,8 @@ const COLOR_BAR: Record<string, string> = {
 };
 
 export function MomentHistory({ moments, activeId, onReplay }: MomentHistoryProps) {
+  const latestFirst = useMemo(() => [...moments].reverse(), [moments]);
+
   if (moments.length === 0) return null;
   return (
     <div className="absolute bottom-20 left-0 right-0 z-10 px-4">
@@ -26,7 +29,7 @@ export function MomentHistory({ moments, activeId, onReplay }: MomentHistoryProp
         role="list"
         aria-label="captured moments"
       >
-        {[...moments].reverse().map((m) => {
+        {latestFirst.map((m) => {
           const firstColor = m.overlays[0]?.kind === "arrow" || m.overlays[0]?.kind === "zone"
             ? (m.overlays[0] as { color: string }).color
             : "coral";

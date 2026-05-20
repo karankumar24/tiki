@@ -1,15 +1,22 @@
-import type { TacticalMoment } from "@/types/moment";
+import { TacticalMomentSchema, type TacticalMoment } from "@/types/moment";
 
 const KEY = "tiki:moments:v1";
 const MAX = 20;
+
+function parseMomentList(value: unknown): TacticalMoment[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    const parsed = TacticalMomentSchema.safeParse(item);
+    return parsed.success ? [parsed.data] : [];
+  });
+}
 
 export function loadMoments(): TacticalMoment[] {
   if (typeof globalThis.localStorage === "undefined") return [];
   try {
     const raw = globalThis.localStorage.getItem(KEY);
     if (!raw) return [];
-    const arr = JSON.parse(raw) as TacticalMoment[];
-    return Array.isArray(arr) ? arr : [];
+    return parseMomentList(JSON.parse(raw));
   } catch {
     return [];
   }
@@ -18,7 +25,7 @@ export function loadMoments(): TacticalMoment[] {
 export function saveMoments(moments: TacticalMoment[]): void {
   if (typeof globalThis.localStorage === "undefined") return;
   try {
-    const trimmed = moments.slice(-MAX);
+    const trimmed = parseMomentList(moments).slice(-MAX);
     globalThis.localStorage.setItem(KEY, JSON.stringify(trimmed));
   } catch {
     // quota / private mode — ignore

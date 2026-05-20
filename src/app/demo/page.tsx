@@ -34,7 +34,7 @@ export default function DemoPage() {
       />
       <PitchLines />
 
-      <OverlayCanvas moment={moment} />
+      <OverlayCanvas moment={moment} preserveAspectRatio="none" />
 
       <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
         <Link

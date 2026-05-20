@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 export const PointSchema = z.object({
-  x: z.number().min(0).max(1),
-  y: z.number().min(0).max(1),
+  x: z.number().finite().min(0).max(1),
+  y: z.number().finite().min(0).max(1),
 });
 
 const OverlayColor = z.enum(["coral", "yellow", "blue", "green", "white"]);
@@ -13,7 +13,7 @@ export const ArrowSchema = z.object({
   to: PointSchema,
   color: OverlayColor,
   label: z.string().min(1).max(40).optional(),
-  curve: z.number().min(-1).max(1).optional(),
+  curve: z.number().finite().min(-1).max(1).optional(),
 });
 
 export const ZoneSchema = z.object({
@@ -21,7 +21,7 @@ export const ZoneSchema = z.object({
   polygon: z.array(PointSchema).min(3).max(12),
   color: OverlayColor,
   label: z.string().min(1).max(40).optional(),
-  opacity: z.number().min(0).max(1).optional(),
+  opacity: z.number().finite().min(0).max(1).optional(),
 });
 
 export const PlayerMarkerSchema = z.object({
@@ -47,7 +47,7 @@ export const VoicePersonaSchema = z.enum(["architect", "poet", "firework"]);
 
 export const TacticalMomentSchema = z.object({
   id: z.string().min(1).max(40),
-  tMs: z.number().nonnegative(),
+  tMs: z.number().finite().nonnegative(),
   title: z.string().min(1).max(80),
   summary: z.string().min(1).max(400),
   overlays: z.array(OverlaySchema).max(3),
@@ -59,7 +59,7 @@ export const TacticalMomentSchema = z.object({
       message: "voiceScript must not contain emoji",
     }),
   voicePersona: VoicePersonaSchema,
-  confidence: z.number().min(0).max(1),
+  confidence: z.number().finite().min(0).max(1),
 });
 
 export const SkipSchema = z.object({ skip: z.literal(true) });

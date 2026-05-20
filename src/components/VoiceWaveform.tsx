@@ -10,6 +10,14 @@ interface VoiceWaveformProps {
   bars?: number;
 }
 
+type AudioGraph = {
+  ctx: AudioContext;
+  analyser: AnalyserNode;
+  source: MediaElementAudioSourceNode;
+};
+
+const audioGraphs = new WeakMap<HTMLAudioElement, AudioGraph>();
+
 /**
  * Five-bar AnalyserNode-driven waveform pinned wherever the caller puts it.
  * Pulses with persona color while voice plays; falls back to a static
@@ -33,6 +41,10 @@ export function VoiceWaveform({
   const rafRef = useRef<number>(0);
   const speakingRef = useRef(false);
 
+  useEffect(() => {
+    smoothedRef.current = Array.from({ length: bars }, (_, i) => smoothedRef.current[i] ?? 0);
+  }, [bars]);
+
   // Track latest speaking flag without retriggering setup
   useEffect(() => {
     speakingRef.current = speaking;
@@ -50,16 +62,23 @@ export function VoiceWaveform({
     if (!AC) return; // very old browser → static decoration only
 
     try {
-      const ctx = ctxRef.current ?? new AC();
-      ctxRef.current = ctx;
-      if (!sourceRef.current) {
-        sourceRef.current = ctx.createMediaElementSource(audio);
+      let graph = audioGraphs.get(audio);
+      if (!graph) {
+        const ctx = new AC();
+        const source = ctx.createMediaElementSource(audio);
         const analyser = ctx.createAnalyser();
         analyser.fftSize = 64;
         analyser.smoothingTimeConstant = 0.6;
-        sourceRef.current.connect(analyser);
+        source.connect(analyser);
         analyser.connect(ctx.destination);
-        analyserRef.current = analyser;
+        graph = { ctx, analyser, source };
+        audioGraphs.set(audio, graph);
+      }
+      ctxRef.current = graph.ctx;
+      sourceRef.current = graph.source;
+      analyserRef.current = graph.analyser;
+      if (speaking && graph.ctx.state === "suspended") {
+        void graph.ctx.resume().catch(() => undefined);
       }
     } catch {
       // createMediaElementSource throws if the audio element was already piped.
@@ -121,7 +140,7 @@ export function VoiceWaveform({
     return () => {
       if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
     };
-  }, [audioRef, bars, color]);
+  }, [audioRef, bars, color, speaking]);
 
   return (
     <canvas
