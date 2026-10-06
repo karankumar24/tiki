@@ -18,6 +18,10 @@ Share a match playing in another tab, or point your phone at the TV. TIKI explai
 - **The Poet.** Slower and more visual.
 - **The Firework.** Fast and loud.
 
+## Ask about a moment
+
+Pause on any moment and ask, like "why did the keeper step out?"
+
 ## Try it
 
 The demo at `/demo` works with no setup. Live mode needs a Google Gemini key and a Deepgram key in `.env.local`.
