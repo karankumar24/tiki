@@ -24,12 +24,18 @@ Pause on any moment and ask, like "why did the keeper step out?"
 
 ## Try it
 
-The demo at `/demo` works with no setup. Live mode needs keys in `.env.local`: copy `.env.local.example` and set at least `GOOGLE_GENERATIVE_AI_API_KEY` (Google Gemini) and `DEEPGRAM_API_KEY` (Deepgram). The other variables in that file are optional.
+The demo at `/demo` works with no setup. Live mode: copy `.env.local.example` to `.env.local` and add at least `GOOGLE_GENERATIVE_AI_API_KEY` and `DEEPGRAM_API_KEY`.
 
 ```bash
 pnpm install
 pnpm dev
 ```
+
+The other variables are optional; see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+## Status
+
+Built in May 2026 as a prototype. Not actively maintained.
 
 ---
 
