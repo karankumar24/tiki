@@ -1,9 +1,9 @@
 # Vercel AI SDK 6 — Implementation Dossier for TIKI
 
 **Status:** Production-ready patterns, May 2026
-**Target version:** `ai@6.0.0-beta.128` (GA expected Q2 2026; beta is stable and used in production by Vercel and partners)
+**Target version:** `ai@6` (the app pins `^6.0.343` in `package.json`)
 **Release date of v6:** December 22, 2025
-**Scope:** TIKI's tactical-moment analysis pipeline — streaming structured output from vision-LLMs with multi-model fallback, SSE to a Next.js 15 client, escalation tools, observability, and caching.
+**Scope:** TIKI's tactical-moment analysis pipeline — streaming structured output from vision-LLMs with multi-model fallback, SSE to a Next.js 16 client, escalation tools, observability, and caching.
 
 ---
 
@@ -91,7 +91,7 @@ const result = streamText({
 { type: 'image', image: frameBuffer.toString('base64') }
 
 // Format 3: URL (use only when frame already in Vercel Blob / R2)
-{ type: 'image', image: new URL('https://blob.tiki.app/frame123.jpg') }
+{ type: 'image', image: new URL('https://example.com/frame123.jpg') }
 ```
 
 In v6, `mediaType` is **inferred** from the bytes/URL extension by default. Override only when needed: `{ type: 'image', image: bytes, mediaType: 'image/webp' }`. Use `type: 'file'` (with explicit `mediaType`) for non-image media like video frames-as-mp4-chunks.

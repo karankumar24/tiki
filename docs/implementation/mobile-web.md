@@ -1,7 +1,7 @@
 # iOS Safari + Mobile-Web Stack for TIKI
 
 **Target:** Mobile-web PWA (point iPhone at TV → AR tactical overlays + voice commentary).
-**Stack assumption:** Next.js 15 (App Router) on Vercel, served over HTTPS, installed via "Add to Home Screen."
+**Stack assumption:** Next.js 16 (App Router) on Vercel, served over HTTPS, installed via "Add to Home Screen."
 **Critical constraint:** iOS Safari is the bottleneck. Android Chrome will eat anything you throw at it; iOS is where TIKI lives or dies.
 
 ---
@@ -356,7 +356,7 @@ Simulator (`open -a Simulator`) is **insufficient** — it fakes the camera with
 
 ---
 
-## Recommended Boilerplate (Next.js 15 App Router)
+## Recommended Boilerplate (Next.js 16 App Router)
 
 ```
 app/

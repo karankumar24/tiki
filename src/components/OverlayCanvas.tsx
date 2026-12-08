@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { Overlay, TacticalMoment } from "@/types/moment";
 
 /**
- * SVG + Framer Motion overlay renderer. Per PATCHES.md Override 4 — Konva rejected
+ * SVG + Framer Motion overlay renderer. Konva was rejected
  * in favor of motion/react (22 KB vs 150 KB; better mobile a11y; iPhone 12 WebGL throttling).
  *
  * Coordinates are normalized 0..1 of the parent rect.

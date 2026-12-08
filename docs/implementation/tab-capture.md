@@ -158,7 +158,7 @@ Sources: [Screenify on DRM capture](https://www.screenify.studio/blog/2026-04-23
 
 ## 7. Cross-Origin Behavior
 
-This is a frequent confusion. `getDisplayMedia()` captures **rendered pixels**, not DOM — there is no same-origin requirement on the **captured** tab. TIKI on `tiki.app` capturing a `youtube.com` tab is fully legal: the captured stream is **same-origin to TIKI** for canvas purposes.
+This is a frequent confusion. `getDisplayMedia()` captures **rendered pixels**, not DOM — there is no same-origin requirement on the **captured** tab. TIKI capturing a `youtube.com` tab is fully legal: the captured stream is **same-origin to TIKI** for canvas purposes.
 
 Specifically:
 - `video.srcObject = displayStream` — works.
@@ -451,7 +451,7 @@ For embedding directly in the in-app **"Capture not working?"** modal:
 
 1. **"I see black where the match should be."** → DRM-protected stream. Switch to YouTube highlights, Twitch, or your provider's free preview. Disabling hardware acceleration in Chrome (`chrome://settings/system` → toggle off → restart) sometimes works for software-only Widevine L3 streams; we don't recommend it.
 2. **"The picker doesn't show my match tab."** → The tab is in a different Chrome window; that's fine, Chrome lists all windows. Or it's an Incognito/private tab — those are excluded by default. Drag it to your main window or whitelist incognito via the picker.
-3. **"I clicked 'Share' but nothing happened."** → Check for `NotAllowedError` in console. Likely an extension (1Password, uBlock Origin in some configs) blocked the prompt. Try in an Incognito window with extensions disabled, or whitelist `tiki.app`.
+3. **"I clicked 'Share' but nothing happened."** → Check for `NotAllowedError` in console. Likely an extension (1Password, uBlock Origin in some configs) blocked the prompt. Try in an Incognito window with extensions disabled, or allow the site TIKI runs on.
 4. **"There's no audio / no crowd noise trigger."** → Make sure you ticked "Share tab audio" in the picker (Chrome) or "Share system audio" (full-screen share). Firefox and Safari do not support tab audio at all — switch to Chrome/Edge for audio-driven features.
 5. **"Sharing keeps dying after 30 seconds."** → Your match tab is probably being throttled by the OS or the browser thinks it's idle. Keep the match tab in a visible window (not minimized) and pin it. If on a laptop, plug in power — aggressive battery saver throttles WebRTC. If still failing, file feedback with your browser + OS version.
 

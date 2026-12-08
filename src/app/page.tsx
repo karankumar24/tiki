@@ -50,7 +50,7 @@ export default function Home() {
       </section>
 
       <footer className="px-6 py-12 text-center font-mono text-xs text-ink-500">
-        TIKI · La Liga · Premier League · Champions League · 2026
+        TIKI · Any football match · 2026
       </footer>
     </main>
   );

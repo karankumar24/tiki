@@ -40,8 +40,8 @@ export const OverlaySchema = z.discriminatedUnion("kind", [
 
 /**
  * Voice persona names — fictional, legal-safe per Sesame CSM ToS.
- * Never reference real people inside generated content.
- * See docs/risks/legal-tos.md and PATCHES.md Override 3.
+ * Never name or imitate real commentators inside generated content.
+ * See docs/risks/RISK_REGISTER.md (L1).
  */
 export const VoicePersonaSchema = z.enum(["architect", "poet", "firework"]);
 

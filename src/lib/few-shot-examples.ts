@@ -147,7 +147,7 @@ export const sceneThirdManArchitect: FewShotExample = {
 
 export const sceneThirdManPoet: FewShotExample = {
   ...sceneThirdManArchitect,
-  id: "m_thirdman1_drury",
+  id: "m_thirdman1_poet",
   expectedJson: {
     ...sceneThirdManArchitect.expectedJson,
     voiceScript:
@@ -159,7 +159,7 @@ export const sceneThirdManPoet: FewShotExample = {
 
 export const sceneThirdManFirework: FewShotExample = {
   ...sceneThirdManArchitect,
-  id: "m_thirdman1_hudson",
+  id: "m_thirdman1_firework",
   expectedJson: {
     ...sceneThirdManArchitect.expectedJson,
     voiceScript:
@@ -205,7 +205,7 @@ export const sceneInvertedFullbackArchitect: FewShotExample = {
       },
     ],
     voiceScript:
-      "He comes inside — the second pivot. One more in midfield. Full-back inside, centre-back wide — that idea.",
+      "He comes inside — the second pivot. One more in midfield. Defend by having the ball.",
     voicePersona: "architect",
     confidence: 0.79,
   },
@@ -278,7 +278,7 @@ export const sceneGegenpressArchitect: FewShotExample = {
     tMs: 0,
     title: "Gegenpress — 5 seconds, no retreat",
     summary:
-      "Possession lost in the middle third. Three red shirts collapse on the ball-carrier within 5 metres. The counter-press rule — the best moment to win it back is the moment after losing it.",
+      "Possession lost in the middle third. Three red shirts collapse on the ball-carrier within 5 metres. The oldest pressing rule: the best moment to win it back is the moment after losing it.",
     overlays: [
       {
         kind: "zone",
@@ -363,7 +363,7 @@ export const sceneHalfSpaceArchitect: FewShotExample = {
 
 export const sceneHalfSpacePoet: FewShotExample = {
   ...sceneHalfSpaceArchitect,
-  id: "m_halfspace1_drury",
+  id: "m_halfspace1_poet",
   expectedJson: {
     ...sceneHalfSpaceArchitect.expectedJson,
     voiceScript:
@@ -375,7 +375,7 @@ export const sceneHalfSpacePoet: FewShotExample = {
 
 export const sceneHalfSpaceFirework: FewShotExample = {
   ...sceneHalfSpaceArchitect,
-  id: "m_halfspace1_hudson",
+  id: "m_halfspace1_firework",
   expectedJson: {
     ...sceneHalfSpaceArchitect.expectedJson,
     voiceScript:
@@ -454,7 +454,7 @@ export const sceneOffsideTrapArchitect: FewShotExample = {
     tMs: 0,
     title: "High line — they step as one",
     summary:
-      "Defensive line near the halfway line steps forward in synchrony as the through-ball is played. The attacker is a yard beyond. A high-line philosophy — aggressive line, statistical brutality.",
+      "Defensive line near the halfway line steps forward in synchrony as the through-ball is played. The attacker is a yard beyond. An aggressive line, held together.",
     overlays: [
       {
         kind: "zone",
@@ -546,7 +546,7 @@ export const sceneLowBlockArchitect: FewShotExample = {
 
 export const sceneLowBlockFirework: FewShotExample = {
   ...sceneLowBlockArchitect,
-  id: "m_lowblock1_hudson",
+  id: "m_lowblock1_firework",
   expectedJson: {
     ...sceneLowBlockArchitect.expectedJson,
     voiceScript:
@@ -569,7 +569,7 @@ export const sceneFalse9Architect: FewShotExample = {
     tMs: 0,
     title: "False 9 drops — winger runs past",
     summary:
-      "The nine drops into the midfield third, one centre-back follows. The right-sided winger sprints into the vacated channel between the centre-backs. The false-nine echo, weaponised.",
+      "The nine drops into the midfield third, one centre-back follows. The right-sided winger sprints into the vacated channel between the centre-backs. The classic false-nine mechanism.",
     overlays: [
       {
         kind: "arrow",
@@ -599,7 +599,7 @@ export const sceneFalse9Architect: FewShotExample = {
       },
     ],
     voiceScript:
-      "He drops — does the centre-back follow? The winger comes through. False nine. The old false-nine lesson.",
+      "He drops — does the centre-back follow? The winger comes through. False nine. The oldest trick there is.",
     voicePersona: "architect",
     confidence: 0.83,
   },
@@ -609,11 +609,11 @@ export const sceneFalse9Architect: FewShotExample = {
 
 export const sceneFalse9Poet: FewShotExample = {
   ...sceneFalse9Architect,
-  id: "m_false9_1_drury",
+  id: "m_false9_1_poet",
   expectedJson: {
     ...sceneFalse9Architect.expectedJson,
     voiceScript:
-      "The number nine, abandoning his post — and the question hovers over Cubarsí's twin in white. Does he go? Does he stay?",
+      "The number nine, abandoning his post — and the question hovers over the centre-back in white. Does he go? Does he stay?",
     voicePersona: "poet",
   },
   persona: "poet",
@@ -670,7 +670,7 @@ export const sceneCounterAttackArchitect: FewShotExample = {
 
 export const sceneCounterAttackFirework: FewShotExample = {
   ...sceneCounterAttackArchitect,
-  id: "m_counter1_hudson",
+  id: "m_counter1_firework",
   expectedJson: {
     ...sceneCounterAttackArchitect.expectedJson,
     voiceScript:
@@ -742,7 +742,7 @@ export const sceneInvertedWingerArchitect: FewShotExample = {
     tMs: 0,
     title: "Inverted winger — onto his foot",
     summary:
-      "Right-footed left-winger curves a diagonal from the touchline into the half-space, dragging his marker centrally and opening the overlap. The inverted-winger idea — onto the strong foot, into the goal.",
+      "Right-footed left-winger curves a diagonal from the touchline into the half-space, dragging his marker centrally and opening the overlap. Onto the strong foot, into the goal.",
     overlays: [
       {
         kind: "arrow",
@@ -772,7 +772,7 @@ export const sceneInvertedWingerArchitect: FewShotExample = {
       },
     ],
     voiceScript:
-      "Inside, onto his foot. The classic inverted winger. The diagonal — and the overlap behind, for the cross.",
+      "Inside, onto his foot. The diagonal — and the overlap behind, for the cross.",
     voicePersona: "architect",
     confidence: 0.82,
   },
@@ -793,7 +793,7 @@ export const sceneShortCornerArchitect: FewShotExample = {
     tMs: 0,
     title: "Short corner — manufacture the angle",
     summary:
-      "Two attackers combine short outside the corner flag to create a fresher delivery angle. Five teammates stack at the keeper. A set-piece signature — half the goal threat lives here.",
+      "Two attackers combine short outside the corner flag to create a fresher delivery angle. Five teammates stack at the keeper. A rehearsed routine — half the goal threat lives here.",
     overlays: [
       {
         kind: "arrow",
@@ -823,7 +823,7 @@ export const sceneShortCornerArchitect: FewShotExample = {
       },
     ],
     voiceScript:
-      "Short. Better angle. Better cross. Arsenal play the geometry — not the lottery.",
+      "Short. Better angle. Better cross. They play the geometry — not the lottery.",
     voicePersona: "architect",
     confidence: 0.78,
   },
@@ -867,7 +867,7 @@ export const sceneMezzalaArchitect: FewShotExample = {
       },
     ],
     voiceScript:
-      "Mezzala. Half-space. The eight drives where the winger does not stand. The classic mezzala idea.",
+      "Mezzala. Half-space. The eight drives where the winger does not stand. That is the idea.",
     voicePersona: "architect",
     confidence: 0.8,
   },

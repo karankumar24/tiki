@@ -37,9 +37,7 @@ export const metadata: Metadata = {
     "agent",
     "co-watcher",
     "live commentary",
-    "Champions League",
-    "La Liga",
-    "Premier League",
+    "football match",
   ],
   openGraph: {
     title: "TIKI: tactical co-watcher",
@@ -67,7 +65,7 @@ export default function RootLayout({
     >
       <head>
         {/* iOS Safari: NEVER set apple-mobile-web-app-capable=yes — standalone mode breaks getUserMedia.
-            See docs/implementation/mobile-web.md + RISK_REGISTER.md (M1). */}
+            See docs/implementation/mobile-web.md and docs/risks/RISK_REGISTER.md (M1). */}
         <meta name="apple-mobile-web-app-capable" content="no" />
         <meta name="format-detection" content="telephone=no" />
       </head>

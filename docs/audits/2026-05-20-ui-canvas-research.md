@@ -1,8 +1,6 @@
 # UI/Canvas Web Research - 2026-05-20
 
-Scope: TIKI Next.js 16 app in `.`. Researched current primary/official docs and known guidance for `tldraw@5.0.0`, `@ffmpeg/ffmpeg@0.12.x`, `framer-motion@12.38.0`, Canvas/video frame capture, `requestVideoFrameCallback`, `getUserMedia`, and `getDisplayMedia`.
-
-Edit boundary honored: source code and tests were not changed; this report is the only intended workspace edit.
+Scope: the TIKI Next.js 16 app in this repository. Researched current primary/official docs and known guidance for `tldraw@5.0.0`, `@ffmpeg/ffmpeg@0.12.x`, `framer-motion@12.38.0`, Canvas/video frame capture, `requestVideoFrameCallback`, `getUserMedia`, and `getDisplayMedia`.
 
 ## Repo Snapshot
 

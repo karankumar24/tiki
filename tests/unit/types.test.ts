@@ -18,7 +18,7 @@ describe("type guards", () => {
       from: { x: 0.2, y: 0.4 },
       to: { x: 0.4, y: 0.3 },
       color: "coral",
-      label: "Midfield run",
+      label: "Eight run",
     };
     expect(isArrow(a)).toBe(true);
   });
@@ -78,7 +78,7 @@ describe("type guards", () => {
           from: { x: 0.3, y: 0.5 },
           to: { x: 0.5, y: 0.4 },
           color: "coral",
-          label: "Midfielder",
+          label: "8",
         },
       ],
       voiceScript: "Watch the eight occupy the half-space here.",
@@ -118,7 +118,7 @@ describe("type guards", () => {
         summary: "s",
         overlays: [],
         voiceScript: "v",
-        voicePersona: "unknown-persona" as unknown as TacticalMoment["voicePersona"],
+        voicePersona: "narrator" as unknown as TacticalMoment["voicePersona"],
         confidence: 0.7,
       }),
     ).toBe(false);

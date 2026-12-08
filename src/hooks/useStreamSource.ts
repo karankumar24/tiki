@@ -11,10 +11,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
  *
  * SECONDARY surface (desktop, convenience): `mode: "display"` — user shares the
  * browser tab streaming the match via `getDisplayMedia`. Works on free/public
- * streams (YouTube, a third-party streaming site, Vix free) but DRM services return a black frame.
+ * streams (YouTube, Vix free) but DRM services return a black frame.
  *
- * See PATCHES.md Override 2, docs/implementation/mobile-web.md, and
- * docs/implementation/tab-capture.md.
+ * See docs/implementation/mobile-web.md and docs/implementation/tab-capture.md.
  */
 export type StreamMode = "camera" | "display";
 

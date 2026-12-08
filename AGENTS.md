@@ -29,4 +29,4 @@ History uses Conventional Commit-style messages such as `feat: ...`, `refactor: 
 
 ## Security & Configuration Tips
 
-Do not commit `.env.local` or real API keys. Use `.env.local.example` for required variable names. Current integrations may use Google AI Studio, Deepgram, Groq, Upstash, and optional Sesame or Anthropic providers, so keep fallback behavior working when optional keys are missing.
+Do not commit `.env.local` or real API keys. Use `.env.local.example` for required variable names. The app calls Google Gemini and Deepgram, with optional Sesame and Upstash; Groq, Cerebras and Anthropic tiers are defined but not wired into a route. Keep fallback behavior working when optional keys are missing.

@@ -5,7 +5,7 @@ import type { VoicePersona } from "@/types/moment";
  * commentator. Sesame CSM AUP bans cloning identifiable real persons; right-of-publicity
  * statutes (e.g. California §3344 amended Oct 2024) cover digital replicas.
  *
- * See docs/risks/legal-tos.md and PATCHES.md Override 3.
+ * See docs/risks/RISK_REGISTER.md (L1).
  */
 export interface VoiceProfile {
   /** Stable identifier used in API payloads and cache keys. */
