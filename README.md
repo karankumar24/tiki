@@ -24,7 +24,7 @@ Pause on any moment and ask, like "why did the keeper step out?"
 
 ## Try it
 
-The demo at `/demo` works with no setup. Live mode needs a Google Gemini key and a Deepgram key in `.env.local`.
+The demo at `/demo` works with no setup. Live mode needs keys in `.env.local`: copy `.env.local.example` and set at least `GOOGLE_GENERATIVE_AI_API_KEY` (Google Gemini) and `DEEPGRAM_API_KEY` (Deepgram). The other variables in that file are optional.
 
 ```bash
 pnpm install
