@@ -132,7 +132,7 @@ Or ship `H` as a 9-float JSON to the browser and apply it client-side in a Web W
 - **Runtime:** [`onnxruntime-web`](https://www.npmjs.com/package/onnxruntime-web). WebGPU EP is GA in Chrome/Edge and Safari 26 (iOS 26+). Falls back to WASM SIMD threads automatically.
 - **Model size:** `yolov8n.onnx` ≈ **12.8 MB** at INT8 quantization (≈25 MB FP32). Fits a one-time download to localStorage.
 - **Expected fps:** iPhone XS Max hits **~33 fps on YOLOv8n** per Ultralytics community benchmarks ([forum](https://community.ultralytics.com/t/unofficial-benchmark-results-how-fast-can-you-yolo/59)). iPhone 14+ with WebGPU should match or exceed that for short bursts (5-10 s clips).
-- **Tutorials:** [PyImageSearch Next.js + ONNX Runtime Web](https://pyimagesearch.com/2025/07/28/run-yolo-model-in-the-browser-with-onnx-webassembly-and-next-js/), [microsoft/onnxruntime-nextjs-template](https://github.com/microsoft/onnxruntime-nextjs-template), [ErickKS/next-onnx](https://github.com/ErickKS/next-onnx).
+- **Tutorials:** [PyImageSearch Next.js + ONNX Runtime Web](https://pyimagesearch.com/2025/07/28/run-yolo-model-in-the-browser-with-onnx-webassembly-and-next-js/), [ErickKS/next-onnx](https://github.com/ErickKS/next-onnx).
 - **Known bug:** [onnxruntime#27584](https://github.com/microsoft/onnxruntime/issues/27584) — WebGPU crashes after ~500 inferences on iOS 26.3 Safari. Mitigation: re-create the session every 300 frames or fall back to WASM after 4 s of continuous inference.
 
 ### Edge / cloud
@@ -257,7 +257,6 @@ Keep PyTorch on the training/fine-tune side. Ship ONNX everywhere else.
 - [ONNX Runtime Web docs](https://onnxruntime.ai/docs/tutorials/web/)
 - [onnxruntime-web on npm](https://www.npmjs.com/package/onnxruntime-web)
 - [PyImageSearch YOLO + ONNX + Next.js (Jul 2025)](https://pyimagesearch.com/2025/07/28/run-yolo-model-in-the-browser-with-onnx-webassembly-and-next-js/)
-- [microsoft/onnxruntime-nextjs-template](https://github.com/microsoft/onnxruntime-nextjs-template)
 - [HuggingFace ZeroGPU docs](https://huggingface.co/docs/hub/en/spaces-zerogpu)
 - [HuggingFace ZeroGPU AoT compilation blog](https://huggingface.co/blog/zerogpu-aoti)
 - [Modal](https://modal.com/) / [serverless GPU article](https://modal.com/blog/serverless-gpu-article)

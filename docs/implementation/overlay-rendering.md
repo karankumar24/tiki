@@ -33,7 +33,7 @@ The **secondary tier** is `<canvas>` with `requestVideoFrameCallback` for anythi
 | **CanvasKit (Skia WASM)** | ~1.1–1.5 MB WASM | Excellent for complex scenes; ~260 ms drawImage on Safari 17 (vs 200 ms Canvas 2D — slower for simple cases) | Skia paints + matrix transforms; no built-in spring | Best-in-class — Skia ports system font rendering | DIY | Wrong scale of project |
 | **HTML/CSS + Framer Motion** | ~22 KB | 60 fps for translate/opacity — S-tier | Tween, spring, stagger, layout animations | Native | Pointer events | Use for player markers |
 
-**Sources:** [PixiJS vs Konva on Safari, 24 fps vs 19 fps at 8K boxes](https://aircada.com/blog/pixijs-vs-konva), [Fabric vs Konva vs PixiJS 2026 download stats](https://www.pkgpulse.com/blog/fabricjs-vs-konva-vs-pixijs-canvas-2d-graphics-libraries-2026), [Konva pixelRatio + perf tips](https://konvajs.org/docs/performance/All_Performance_Tips.html), [Motion performance tier list](https://motion.dev/magazine/web-animation-performance-tier-list), [CanvasKit binary size](https://skia.org/docs/user/modules/canvaskit/), [iPhone 12 WebGL bug 218949](https://bugs.webkit.org/show_bug.cgi?id=218949), [WebGL performance regression iOS 15+](https://discussions.unity.com/t/unity-webgl-poor-rendering-performance-on-ios-16-x-safari/908889).
+**Sources:** PixiJS vs Konva on Safari, 24 fps vs 19 fps at 8K boxes (Aircada), [Fabric vs Konva vs PixiJS 2026 download stats](https://www.pkgpulse.com/blog/fabricjs-vs-konva-vs-pixijs-canvas-2d-graphics-libraries-2026), [Konva pixelRatio + perf tips](https://konvajs.org/docs/performance/All_Performance_Tips.html), [Motion performance tier list](https://motion.dev/magazine/web-animation-performance-tier-list), [CanvasKit binary size](https://skia.org/docs/user/modules/canvaskit/), [iPhone 12 WebGL bug 218949](https://bugs.webkit.org/show_bug.cgi?id=218949), [WebGL performance regression iOS 15+](https://discussions.unity.com/t/unity-webgl-poor-rendering-performance-on-ios-16-x-safari/908889).
 
 ---
 
@@ -380,7 +380,6 @@ The trap to avoid is reaching for the most-powerful tool. Konva and Pixi are exc
 
 - [Konva.js Performance Tips](https://konvajs.org/docs/performance/All_Performance_Tips.html)
 - [Konva.js FAQ — devicePixelRatio](https://konvajs.org/docs/faq.html)
-- [PixiJS vs Konva — Aircada benchmark](https://aircada.com/blog/pixijs-vs-konva)
 - [Fabric.js vs Konva vs PixiJS 2026 — PkgPulse](https://www.pkgpulse.com/blog/fabricjs-vs-konva-vs-pixijs-canvas-2d-graphics-libraries-2026)
 - [PixiJS React v8 launch](https://pixijs.com/blog/pixi-react-v8-live)
 - [PixiJS v8 launch](https://pixijs.com/blog/pixi-v8-launches)

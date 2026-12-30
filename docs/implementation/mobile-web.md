@@ -135,7 +135,7 @@ The overlay (player names, ball trajectory, score badges) sits *on top of* the l
 | **PixiJS** | WebGL | 20,000+ sprites at 60fps | Overkill; WebGL context loss on iOS background is a real problem |
 | **CanvasKit / Skia** | WASM + WebGL | Best raw perf, but +3MB WASM payload | No — startup time kills first-frame UX |
 
-Benchmark reference: PixiJS hits 24fps with 8000 boxes on Safari, Konva 19fps ([Aircada](https://aircada.com/blog/pixijs-vs-konva)). For TIKI you'll have ~10-50 overlay elements; both will easily run at 60fps.
+Benchmark reference: PixiJS hits 24fps with 8000 boxes on Safari, Konva 19fps (Aircada). For TIKI you'll have ~10-50 overlay elements; both will easily run at 60fps.
 
 **Mobile gotchas:**
 
@@ -404,7 +404,6 @@ public/
 - [Apple Community — Repeated camera permission prompts in web apps](https://discussions.apple.com/thread/256081579)
 - [VideoSDK — WebRTC Safari 2025 Developer's Guide](https://www.videosdk.live/developer-hub/webrtc/webrtc-safari)
 - [webrtcHacks — Guide to Safari WebRTC](https://webrtchacks.com/guide-to-safari-webrtc/)
-- [Aircada — PixiJS vs Konva](https://aircada.com/blog/pixijs-vs-konva)
 - [slaylines/canvas-engines-comparison](https://github.com/slaylines/canvas-engines-comparison)
 - [konvajs/konva #1182 — iOS 15 performance issues](https://github.com/konvajs/konva/issues/1182)
 - [MDN — requestVideoFrameCallback](https://developer.mozilla.org/en-US/docs/Web/API/HTMLVideoElement/requestVideoFrameCallback)

@@ -271,7 +271,7 @@ Cross-browser notes:
 - **Safari**: MediaRecorder supports MP4/H.264/AAC but cannot get a display stream (no `getDisplayMedia` picker tab option), so recording is rarely relevant.
 - **iOS**: not applicable.
 
-Source: [web.dev screen-record pattern](https://web.dev/patterns/media/screen-record), [MDN MediaRecorder isTypeSupported](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/isTypeSupported_static).
+Source: [MDN MediaRecorder isTypeSupported](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/isTypeSupported_static).
 
 ---
 
@@ -477,7 +477,6 @@ For embedding directly in the in-app **"Capture not working?"** modal:
 - [addpipe: Chrome 141 + macOS 14.2 system audio](https://blog.addpipe.com/getdisplaymedia-allows-capturing-the-screen-with-system-sounds-on-chrome-on-macos/)
 - [addpipe: Single-tab sharing with preferCurrentTab and getViewportMedia](https://blog.addpipe.com/screen-sharing-a-single-tab-with-getviewportmedia-or-getdisplaymedia/)
 - [webrtcHacks: Jitsi tab-audio recording with getDisplayMedia](https://webrtchacks.com/jitsi-recording-getdisplaymedia-audio/)
-- [web.dev: Pattern for recording screen with MediaRecorder](https://web.dev/patterns/media/screen-record)
 - [web.dev: requestVideoFrameCallback (rVFC)](https://web.dev/articles/requestvideoframecallback-rvfc)
 - [Bugzilla: Firefox audio-sharing for getDisplayMedia (1541425)](https://bugzilla.mozilla.org/show_bug.cgi?id=1541425)
 - [Screenify: DRM-protected content screen recording](https://www.screenify.studio/blog/2026-04-23-record-drm-protected-content)

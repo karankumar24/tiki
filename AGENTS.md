@@ -12,7 +12,6 @@ This is a pnpm-based Next.js 16 app for TIKI, a football tactical co-watcher. Ma
 - `pnpm typecheck`: run TypeScript with `tsc --noEmit`.
 - `pnpm test`: run all Vitest unit tests once.
 - `pnpm test:watch`: run Vitest in watch mode.
-- `pnpm test:e2e`: run Playwright tests.
 - `pnpm test:coverage`: run Vitest with coverage.
 
 ## Coding Style & Naming Conventions

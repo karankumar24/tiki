@@ -720,7 +720,7 @@ All entries below are **PUBLIC DOMAIN** (LibriVox, Wikimedia Commons, Internet A
 ### Architect persona (measured, technical, low-affect)
 
 Source: LibriVox readings of architecture / engineering / philosophy texts.
-1. *Ten Books on Architecture* — Vitruvius, trans. Morgan ([librivox.org/the-ten-books-on-architecture-by-marcus-vitruvius-pollio](https://librivox.org/the-ten-books-on-architecture-by-marcus-vitruvius-pollio/)) — chapters 1–10.
+1. *Ten Books on Architecture* — Vitruvius, trans. Morgan (LibriVox) — chapters 1–10.
 2. *The Stones of Venice* — John Ruskin (LibriVox) — vol. 1 ch. 2.
 3. *Notes on the Synthesis of Form* extracts — public domain abstracts.
 4. *Euclid's Elements* — Book I propositions, narrated.

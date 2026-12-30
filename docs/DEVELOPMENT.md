@@ -21,7 +21,6 @@ pnpm build
 pnpm lint
 pnpm typecheck
 pnpm test         # vitest
-pnpm test:e2e     # playwright
 ```
 
 Repository guidelines are in `AGENTS.md`. [ARCHITECTURE.md](ARCHITECTURE.md) explains how the app fits together, and the design and implementation notes are under `docs/`.
